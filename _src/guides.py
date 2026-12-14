@@ -2,7 +2,7 @@
 GROUPS = [
     ("개발", "소프트웨어 개발, 데이터베이스, 프로그래밍 언어를 다루는 국가기술자격"),
     ("데이터 · AI", "데이터 분석, SQL, 머신러닝, 생성형 AI 활용 자격"),
-    ("보안 · 인프라", "리눅스 서버, 네트워크 장비, 정보보안 자격"),
+    ("보안 · 인프라", "리눅스 서버, 네트워크 장비, 정보보안·디지털포렌식 자격"),
 ]
 
 W = "#ffffff"
@@ -72,4 +72,14 @@ GUIDES = [
          tag="기사와 같은 원리를 산업기사 범위에 맞춰 정리한 보안 교본.",
          accent="#7a4510", accent2="#f3e9de", accent_ink=W, prompt="# netstat -antp",
          hero=[["# ", "netstat -ant | grep SYN_RECV | wc -l", "1842"], ["# ", "sysctl -w net.ipv4.tcp_syncookies=1", "net.ipv4.tcp_syncookies = 1"], ["# ", "ls -l /etc/shadow", "----------. 1 root root 1234 /etc/shadow"]]),
+    dict(slug="forensic2", file="forensic2.md", group="보안 · 인프라", short="포렌2급", name="디지털포렌식 2급",
+         full="디지털포렌식전문가 2급", desc="법무부 공인 포렌식 자격. 저장매체, MBR·FAT·NTFS, 윈도우 아티팩트, DB, 증거 수집과 형사소송법, 실기 보고서.",
+         tag="디스크 구조를 헥스로 읽고, 흔적을 찾아, 법정에서 쓸 수 있는 증거로 만드는 법.",
+         accent="#7b3f61", accent2="#f4e6ee", accent_ink=W, prompt="$ mmls evidence.dd",
+         hero=[["$ ", "mmls evidence.dd", "     Start        End          Length       Description\n002: 0000002048   0001026047   0001024000   NTFS / exFAT (0x07)"], ["$ ", "fls -r -d -o 2048 evidence.dd", "r/r * 1534-128-1:   Users/kim/Documents/계약서_최종.hwp"], ["$ ", "sha256sum evidence.dd", "4e1f0c9a…b83d27a  evidence.dd"]]),
+    dict(slug="forensic1", file="forensic1.md", group="보안 · 인프라", short="포렌1급", name="디지털포렌식 1급",
+         full="디지털포렌식전문가 1급", desc="서술형·실습형 상위 등급. NTFS 심화와 윈도우 행위 분석, 증거법 판례, 네트워크·DB·모바일·침해사고 선택 과목.",
+         tag="흩어진 흔적을 엮어 행위를 재구성하고, 그 근거를 법리로 설명하는 1급 교본.",
+         accent="#5a1e2b", accent2="#f3e3e6", accent_ink=W, prompt="$ vol -f mem.raw",
+         hero=[["$ ", "vol -f mem.raw windows.pstree", "* 3120  winword.exe\n** 4876  powershell.exe  -enc JABzAD0A…"], ["$ ", "vol -f mem.raw windows.netscan", "TCPv4  10.0.0.15:49722  203.0.113.9:443  ESTABLISHED  4876"], ["$ ", "MFTECmd -f $J --csv out", "FILE_DELETE|CLOSE  a.tmp  2026-03-12 05:09:41"]]),
 ]

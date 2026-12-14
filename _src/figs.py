@@ -624,3 +624,183 @@ FIG_JS["common"] = r'''
   }
 })();
 '''
+
+# ================= 디지털포렌식 2급 · 1급 =================
+FSLACK = '''<figure class="fig" id="fig-fslack">
+<div class="fs-in">
+ <label>파일 크기 (바이트)<input type="number" class="fs-size" value="5000" min="1" max="16384" aria-label="파일 크기"></label>
+ <p class="fs-note">섹터 512바이트 · 클러스터 4096바이트(8섹터)</p>
+</div>
+<div class="fs-bar" aria-hidden="true"></div>
+<ul class="fs-leg"><li><i class="d"></i>실제 데이터</li><li><i class="r"></i>램 슬랙 (마지막 섹터의 남은 부분)</li><li><i class="v"></i>드라이브 슬랙 (남은 섹터)</li><li><i class="e"></i>할당 안 된 클러스터</li></ul>
+<dl class="fs-out">
+ <div><dt>할당 클러스터</dt><dd data-o="cl"></dd></div>
+ <div><dt>램 슬랙</dt><dd data-o="ram"></dd></div>
+ <div><dt>드라이브 슬랙</dt><dd data-o="drv"></dd></div>
+ <div><dt>파일 슬랙 합계</dt><dd data-o="tot"></dd></div>
+</dl>
+<figcaption>파일 크기를 바꿔 보자. 파일은 클러스터 단위로 공간을 받기 때문에 마지막 클러스터에 빈 공간(파일 슬랙)이 생긴다. 이 공간에는 예전에 같은 자리에 있던 파일의 조각이 남아 있을 수 있다.</figcaption>
+</figure>'''
+
+_mft_parts = [
+    ("hd", "0x000", "헤더", 56, "시그니처 FILE, 사용 중·디렉터리 플래그, 첫 속성 위치, 이 엔트리의 MFT 번호"),
+    ("si", "0x038", "$STANDARD_INFORMATION (0x10)", 96, "시각 4개(MACB)와 숨김·시스템 같은 파일 속성. 일반 프로그램도 시각을 바꿀 수 있다"),
+    ("fn", "0x098", "$FILE_NAME (0x30)", 120, "부모 디렉터리 번호, UTF-16 파일 이름, 시각 4개 한 벌 더. 커널만 갱신한다"),
+    ("da", "0x110", "$DATA (0x80)", 88, "작은 파일은 내용 자체(상주), 큰 파일은 클러스터 위치를 담은 런 리스트(비상주)"),
+    ("en", "0x168", "끝 표시", 52, "FF FF FF FF는 속성 목록이 끝났다는 표시다. 그 뒤는 빈 공간이며 예전 데이터가 남기도 한다"),
+]
+_mft_bar = "".join(f'<button type="button" class="mf {k}" data-i="{i}" style="flex:{w}" aria-pressed="false"><b>{o}</b><span>{n}</span></button>'
+                   for i, (k, o, n, w, d) in enumerate(_mft_parts))
+_mft_desc = "|".join(d for *_, d in _mft_parts)
+MFT = f'''<figure class="fig" id="fig-mft" data-desc="{_mft_desc}">
+<p class="mf-t">MFT 엔트리 1024바이트 (예: 작은 텍스트 파일)</p>
+<div class="mf-bar">{_mft_bar}<span class="mf fr" style="flex:120"><b>빈 공간</b><span>~0x3FF</span></span></div>
+<p class="mf-desc" aria-live="polite"></p>
+<figcaption>각 칸을 누르면 설명이 바뀐다. 오프셋은 예시이며 실제 위치는 헤더의 "첫 속성 위치"와 각 속성 헤더의 길이 값을 따라가며 계산한다.</figcaption>
+</figure>'''
+
+_coc = [("현장 수집", "원본 해시 계산·기록"), ("봉인 · 이송", "봉인지 서명, 인계자·인수자"), ("증거 보관", "보관 일시·장소·담당자"),
+        ("분석 (사본)", "사본 해시 = 원본 해시 확인"), ("법정 제출", "제출 시 해시 재확인")]
+_coc_li = "".join(f'<li data-i="{i}"><b>{a}</b><span>{b}</span><em class="hv">SHA-256 4e1f…d27a</em></li>' for i, (a, b) in enumerate(_coc))
+COC = f'''<figure class="fig" id="fig-coc">
+<ol class="coc">{_coc_li}</ol>
+<div class="coc-bar"><i></i></div>
+<figcaption>증거가 단계를 넘어갈 때마다 누가, 언제, 어디서 넘겨받았는지 기록하고(연계보관성), 같은 해시값이 끝까지 유지되는지 확인한다(무결성).</figcaption>
+</figure>'''
+
+DATARUN = '''<figure class="fig" id="fig-datarun">
+<div class="dr-in"><label>런 리스트 (16진수)<input type="text" class="dr-hex" value="31 10 20 48 02 21 08 A0 F6 00" spellcheck="false" aria-label="런 리스트 16진수"></label></div>
+<div class="dr-wrap"><table class="dr"><thead><tr><th>런</th><th>헤더</th><th>길이 (클러스터)</th><th>오프셋 (상대)</th><th>시작 클러스터 (절대)</th></tr></thead><tbody></tbody></table></div>
+<p class="dr-sum" aria-live="polite"></p>
+<figcaption>헤더 1바이트의 아래 4비트는 길이 필드 크기, 위 4비트는 오프셋 필드 크기다. 오프셋은 바로 앞 런 기준 상대값이며 부호가 있는 리틀 엔디언이다. 00을 만나면 끝난다. 값을 바꿔 보자.</figcaption>
+</figure>'''
+
+FIGS.update({"fslack": FSLACK, "mft": MFT, "coc": COC, "datarun": DATARUN})
+
+FIG_CSS += r'''
+/* FSLACK */
+.fs-in{display:flex;gap:18px;align-items:end;flex-wrap:wrap;margin-bottom:14px}
+.fs-in label,.dr-in label{display:flex;flex-direction:column;font-size:13.5px;color:var(--text-2);gap:4px}
+.fs-in input,.dr-in input{font:inherit;font-family:var(--mono);font-size:18px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;color:var(--text);background:#fff}
+.fs-size{width:8em}.dr-hex{width:min(30em,80vw)}
+.fs-note{margin:0 !important;font-size:14px;color:var(--text-2)}
+.fs-bar{display:grid;grid-template-columns:repeat(16,1fr);gap:3px}
+.fs-bar i{height:44px;border-radius:2px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden}
+.fs-bar i.c8{margin-right:9px}
+.fs-bar i b{position:absolute;inset:0 auto 0 0;background:var(--accent);transition:width 260ms var(--ease-out)}
+.fs-bar i.r{background:var(--accent-2);border-color:var(--accent)}
+.fs-bar i.v{background:var(--surface-2)}
+.fs-bar i.e{background:transparent;border-style:dashed}
+.fs-leg{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;padding:0 !important;margin:12px 0 !important;font-size:14px;color:var(--text-2)}
+.fs-leg li{margin:0;display:flex;align-items:center;gap:6px}
+.fs-leg i{width:14px;height:14px;border-radius:2px;border:1px solid var(--line);display:inline-block}
+.fs-leg i.d{background:var(--accent);border-color:var(--accent)}
+.fs-leg i.r{background:var(--accent-2);border-color:var(--accent)}
+.fs-leg i.v{background:var(--surface-2)}
+.fs-leg i.e{border-style:dashed}
+.fs-out{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 18px;margin:0}
+.fs-out div{margin:0}.fs-out dt{font-size:13.5px;color:var(--text-2)}
+.fs-out dd{margin:0;font-family:var(--mono);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+/* MFT */
+.mf-t{margin:0 0 10px !important;font-weight:600;font-size:15px}
+.mf-bar{display:flex;gap:3px;min-height:86px}
+.mf{font:inherit;text-align:left;border:1px solid var(--line);background:#fff;border-radius:3px;padding:8px;display:flex;flex-direction:column;gap:4px;min-width:0;color:var(--text);
+  transition:background-color 240ms var(--ease-out),color 240ms var(--ease-out),border-color 240ms var(--ease-out)}
+button.mf{cursor:pointer}
+.mf b{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--text-2)}
+.mf span{font-size:13px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.mf.fr{border-style:dashed;background:transparent}
+.mf[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.mf[aria-pressed="true"] b{color:rgba(255,255,255,.8)}
+.mf-desc{margin:14px 0 0 !important;min-height:3.2em;font-size:16px}
+/* COC */
+.coc{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:0 !important;margin:0 !important}
+.coc li{margin:0;background:#fff;border:1px solid var(--line);border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:4px;
+  transition:border-color 300ms var(--ease-out),transform 300ms var(--ease-out)}
+.coc li b{font-size:15px}.coc li span{font-size:13.5px;color:var(--text-2);line-height:1.45}
+.coc .hv{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--ok);opacity:0;transition:opacity 300ms var(--ease-out)}
+.coc li.on{border-color:var(--accent);transform:translateY(-3px)}
+.coc li.ok .hv{opacity:1}
+.coc-bar{height:4px;background:var(--surface-2);border-radius:2px;margin-top:14px;overflow:hidden}
+.coc-bar i{display:block;height:100%;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform 700ms var(--ease-out)}
+/* DATARUN */
+.dr-in{margin-bottom:14px}
+.dr-wrap{overflow-x:auto}
+.dr th,.dr td{font-family:var(--mono);padding:6px 10px;border:1px solid var(--line);text-align:left;background:#fff}
+.dr th{font-family:var(--font);font-size:13.5px;color:var(--text-2)}
+.dr-sum{margin:12px 0 0 !important;font-weight:600}
+@media (max-width:720px){ .fs-out{grid-template-columns:1fr 1fr} .fs-bar i{height:30px} .mf-bar{flex-direction:column} .mf{flex:none !important} .coc{grid-template-columns:1fr} }
+@media print{ .coc .hv{opacity:1 !important} .fs-in input,.dr-in input{border-color:#d6dce2} }
+@media (prefers-reduced-motion:reduce){ .fs-bar i b,.mf,.coc li,.coc .hv,.coc-bar i{transition:none} }
+'''
+
+FIG_JS["forensic"] = r'''
+(function(){
+  var fs = document.getElementById('fig-fslack');
+  if (fs) {
+    var inp = fs.querySelector('.fs-size'), bar = fs.querySelector('.fs-bar'), o = {};
+    fs.querySelectorAll('[data-o]').forEach(function(e){ o[e.dataset.o] = e; });
+    for (var i = 0; i < 16; i++) { var s = document.createElement('i'); if (i === 7) s.className = 'c8'; s.appendChild(document.createElement('b')); bar.appendChild(s); }
+    var cells = bar.querySelectorAll('i');
+    function run(){
+      var n = Math.max(1, Math.min(8192, parseInt(inp.value, 10) || 1));
+      var cl = Math.ceil(n / 4096), full = Math.floor(n / 512), part = n % 512, used = full + (part ? 1 : 0), alloc = cl * 8;
+      cells.forEach(function(c, i){
+        var b = c.firstChild, cls = i === 7 ? 'c8' : '';
+        if (i < full) { b.style.width = '100%'; }
+        else if (i === full && part) { b.style.width = (part / 512 * 100) + '%'; cls += ' r'; }
+        else { b.style.width = '0'; cls += i < alloc ? ' v' : ' e'; }
+        c.className = cls.trim();
+      });
+      var ram = part ? 512 - part : 0, drv = (alloc - used) * 512;
+      o.cl.textContent = cl + '개 (' + (alloc * 512).toLocaleString() + 'B)';
+      o.ram.textContent = ram.toLocaleString() + 'B'; o.drv.textContent = drv.toLocaleString() + 'B';
+      o.tot.textContent = (ram + drv).toLocaleString() + 'B';
+      if (+inp.value > 8192) inp.value = 8192;
+    }
+    inp.addEventListener('input', run); run();
+  }
+  var mf = document.getElementById('fig-mft');
+  if (mf) {
+    var bs = mf.querySelectorAll('button.mf'), dd = mf.querySelector('.mf-desc'), D = mf.dataset.desc.split('|'), cur = -1, auto = null;
+    function sel(i){ cur = i; bs.forEach(function(b){ b.setAttribute('aria-pressed', +b.dataset.i === i); }); dd.textContent = D[i]; }
+    bs.forEach(function(b){ b.addEventListener('click', function(){ clearInterval(auto); sel(+b.dataset.i); }); });
+    sel(0);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      __onSeen(mf, function(){ auto = setInterval(function(){ sel((cur + 1) % bs.length); }, 2600); });
+  }
+  var cc = document.getElementById('fig-coc');
+  if (cc) {
+    var li = cc.querySelectorAll('li'), bi = cc.querySelector('.coc-bar i'), k = -1;
+    function st(){ k = (k + 1) % (li.length + 2); var j = Math.min(k, li.length - 1);
+      li.forEach(function(l, i){ l.classList.toggle('on', i === j && k < li.length); l.classList.toggle('ok', i <= j); });
+      bi.style.transform = 'scaleX(' + ((j + 1) / li.length) + ')'; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { li.forEach(function(l){ l.classList.add('ok'); }); bi.style.transform = 'none'; }
+    else __onSeen(cc, function(){ st(); setInterval(st, 1300); });
+  }
+  var dr = document.getElementById('fig-datarun');
+  if (dr) {
+    var hx = dr.querySelector('.dr-hex'), tb = dr.querySelector('tbody'), sm = dr.querySelector('.dr-sum');
+    function le(arr, signed){ var v = 0; for (var i = arr.length - 1; i >= 0; i--) v = v * 256 + arr[i];
+      if (signed && arr.length && (arr[arr.length - 1] & 0x80)) v -= Math.pow(2, 8 * arr.length); return v; }
+    function hs(a){ return a.map(function(x){ return ('0' + x.toString(16).toUpperCase()).slice(-2); }).join(' '); }
+    function run(){
+      var B = hx.value.trim().split(/[\s,]+/).filter(Boolean).map(function(x){ return parseInt(x, 16); });
+      if (B.some(function(x){ return isNaN(x) || x < 0 || x > 255; })) { sm.textContent = '00~FF 사이 16진수를 공백으로 구분해 입력'; tb.innerHTML = ''; return; }
+      var p = 0, lcn = 0, rows = '', n = 0, tot = 0;
+      while (p < B.length && B[p] !== 0) {
+        var h = B[p], L = h & 15, O = h >> 4;
+        if (p + 1 + L + O > B.length || L === 0) { sm.textContent = '바이트가 부족하거나 형식이 맞지 않는다'; break; }
+        var len = le(B.slice(p + 1, p + 1 + L), false), off = le(B.slice(p + 1 + L, p + 1 + L + O), true);
+        lcn += off; n++; tot += len;
+        rows += '<tr><td>' + n + '</td><td>' + hs([h]) + '</td><td>' + hs(B.slice(p + 1, p + 1 + L)) + ' → ' + len.toLocaleString() + '</td><td>' +
+          (O ? hs(B.slice(p + 1 + L, p + 1 + L + O)) + ' → ' + off.toLocaleString() : '(희소)') + '</td><td>' + lcn.toLocaleString() + ' ~ ' + (lcn + len - 1).toLocaleString() + '</td></tr>';
+        p += 1 + L + O;
+      }
+      tb.innerHTML = rows;
+      if (n) sm.textContent = '조각 ' + n + '개 · 총 ' + tot.toLocaleString() + '클러스터 (클러스터 4KB면 ' + (tot * 4).toLocaleString() + 'KB)' + (n > 1 ? ' · 조각난 파일' : ' · 연속 저장');
+    }
+    hx.addEventListener('input', run); run();
+  }
+})();
+'''
