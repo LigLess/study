@@ -85,7 +85,10 @@ html{scrollbar-color:var(--line) transparent}
 
 /* chapter */
 .chapter{padding-top:96px}
-.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:2px solid var(--text);position:relative}
+.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:1px solid var(--line);position:relative}
+.ch-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--text);transform-origin:0 50%}
+.js .ch-head::after{transform:scaleX(0);transition:transform 900ms var(--ease-io)}
+.js .ch-head.on::after{transform:none}
 .ch-head h2{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.025em;font-weight:800}
 .ch-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:14px;font-size:15px;color:var(--text-2)}
 .ch-meta .ch-n{font-variant-numeric:tabular-nums}
@@ -169,6 +172,53 @@ td code{white-space:nowrap}
 
 .end{margin-top:120px;padding-top:28px;border-top:1px solid var(--line);color:var(--text-2);font-size:15px}
 
+
+/* ===== motion ===== */
+/* 첫 화면: 제목 → 설명 → 버튼 순서로, 오른쪽 그림은 살짝 늦게 */
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(28px)}}
+.js .hero-text>*{animation:rise 640ms var(--ease-out) both}
+.js .hero-text>:nth-child(2){animation-delay:80ms}
+.js .hero-text>:nth-child(3){animation-delay:150ms}
+.js .hero-text>:nth-child(4){animation-delay:220ms}
+.js .hero-fig{animation:slideIn 800ms var(--ease-out) 200ms both}
+
+/* 순서 목록 → 단계 경로: 선이 위에서 아래로 그어지고 번호가 차례로 채워짐 */
+.ch-body ol.steps{list-style:none;padding-left:0;counter-reset:st;position:relative}
+.ch-body ol.steps::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.ch-body ol.steps::after{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--accent);transform-origin:50% 0}
+.ch-body ol.steps>li{counter-increment:st;position:relative;padding-left:44px;margin:0 0 12px;min-height:28px}
+.ch-body ol.steps>li::before{content:counter(st);position:absolute;left:0;top:.1em;width:28px;height:28px;border-radius:50%;box-sizing:border-box;
+  display:grid;place-items:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;
+  background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent);z-index:1}
+.js .ch-body ol.steps::after{transform:scaleY(0);transition:transform 1100ms var(--ease-io)}
+.js .ch-body ol.steps.on::after{transform:none}
+.js .ch-body ol.steps>li::before{background:var(--bg);color:var(--text-2);border-color:var(--line);
+  transition:background-color 260ms var(--ease-out),color 260ms var(--ease-out),border-color 260ms var(--ease-out);
+  transition-delay:calc(var(--i) * 140ms + 120ms)}
+.js .ch-body ol.steps.on>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* 목차: 지금 읽는 위치를 따라 움직이는 막대 */
+.toc{position:relative}
+.toc-mark{position:absolute;left:0;top:0;width:2px;height:1px;background:var(--accent);transform-origin:0 0;opacity:0;pointer-events:none;
+  transition:transform 320ms var(--ease-io),opacity 200ms var(--ease-out)}
+
+/* 문제: 정답은 왼쪽부터 채워지고 체크가 그려짐, 오답은 짧게 흔들림, 해설은 아래에서 올라옴 */
+.opt{position:relative;overflow:hidden}
+.opt>span{position:relative}
+.opt::before{content:"";position:absolute;inset:0;background:var(--ok-bg);transform:scaleX(0);transform-origin:0 50%;transition:transform 420ms var(--ease-out)}
+.opt.right::before{transform:none}
+.opt.right{background:#fff}
+.opt.wrong{animation:shake 320ms var(--ease-out)}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.opt.right .n{color:var(--ok);font-weight:700}
+.q.done .ans{animation:rise 360ms var(--ease-out) 120ms both}
+.ans-ok{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.ans-ok path{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.q.got .ans-ok path{animation:draw 420ms var(--ease-out) 180ms forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.q:not(.got) .ans-ok{display:none}
+
 /* modal */
 .modal[hidden]{display:none}
 .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}
@@ -230,6 +280,10 @@ td code{white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none;transition:none}
+  .js .ch-body ol.steps>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);transition:none}
+  .opt::before,.toc-mark{transition:none}
+  .ans-ok path{stroke-dashoffset:0}
   *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important}
   .sidebar{transition:none}
 }
@@ -242,6 +296,12 @@ td code{white-space:nowrap}
   html,body{background:#fff;font-size:10pt;line-height:1.62;scroll-behavior:auto}
   .topbar,.progress,.sidebar,.hero,.ch-pdf,.modal,.fig-ctrl,.ans-toggle,.no-print,.end{display:none !important}
   .layout{display:block;padding:0;max-width:none}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none !important}
+  .js .ch-body ol.steps>li::before{background:var(--accent) !important;color:var(--accent-ink) !important;border-color:var(--accent) !important}
+  .ch-body ol.steps::before,.ch-body ol.steps::after{display:none}
+  .ch-body ol.steps>li{padding-left:9mm}
+  .ch-body ol.steps>li::before{width:6mm;height:6mm;font-size:8.5pt}
+  .opt::before,.toc-mark,.ans-ok{display:none !important}
   .content{max-width:none;padding:0}
   body.pick-mode .chapter:not(.pr){display:none !important}
 
@@ -1093,31 +1153,31 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>49클러스터, 0x204802</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>16클러스터, 0x204802</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>1클러스터, 0x10</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 헤더 0x31 → 길이 1바이트(0x10=16), 오프셋 3바이트 리틀 엔디언 20 48 02 → 0x024820 = 149536.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 헤더 0x31 → 길이 1바이트(0x10=16), 오프셋 3바이트 리틀 엔디언 20 48 02 → 0x024820 = 149536.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>런 리스트에서 두 번째 런의 오프셋이 음수일 때의 의미는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>오류가 있는 파일이다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>앞 런보다 낮은 클러스터 번호에 조각이 있다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>희소 구간이다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>상주 속성이다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 오프셋은 앞 런 시작 기준 부호 있는 상대값이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 오프셋은 앞 런 시작 기준 부호 있는 상대값이다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>MFT 엔트리를 헥스로 직접 해석하기 전에 해야 하는 처리는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Fixup 값 복원</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ROT13 해독</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Base64 디코딩</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>해시 재계산</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 각 섹터 끝 2바이트를 원래 값으로 되돌린다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 각 섹터 끝 2바이트를 원래 값으로 되돌린다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>삭제된 파일의 이름이 디렉터리 인덱스 안에 남아 있을 수 있는 곳은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>$Bitmap</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>$I30 인덱스 슬랙</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>$UpCase</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>$Boot</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 인덱스 노드의 사용하지 않는 공간에 이전 엔트리가 남는다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 인덱스 노드의 사용하지 않는 공간에 이전 엔트리가 남는다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>시스템 시간 변경을 기록하는 보안 이벤트 ID는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>4616</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>4624</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>4688</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>1102</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 시간 조작 후 행위를 숨기려는 시도를 찾을 때 쓴다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 시간 조작 후 행위를 숨기려는 시도를 찾을 때 쓴다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1333,37 +1393,37 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>존재만으로 실행을 단정할 수 없다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>실행 횟수가 기록된다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>파일의 SHA-256이 기록된다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 다른 실행 흔적과 함께 판단한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 다른 실행 흔적과 함께 판단한다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>앱별 네트워크 송수신량을 확인할 수 있는 아티팩트는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>SRUM</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>셸백</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>$Bitmap</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>thumbcache</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> C:\Windows\System32\sru\SRUDB.dat.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> C:\Windows\System32\sru\SRUDB.dat.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>외부 저장장치를 연결한 사용자를 특정하는 데 쓰는 키는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>USBSTOR</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>MountedDevices</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>NTUSER.DAT의 MountPoints2</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>SAM</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 사용자 하이브에 남으므로 사용자를 알 수 있다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 사용자 하이브에 남으므로 사용자를 알 수 있다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>원격 데스크톱 인증 성공을 기록하는 TerminalServices-RemoteConnectionManager 이벤트 ID는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>1149</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>4625</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>7045</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>4104</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 접속 원본 IP와 계정이 남는다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 접속 원본 IP와 계정이 남는다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>PsExec로 원격 명령을 실행했을 때 대상 시스템 System 로그에 남을 가능성이 높은 이벤트는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>104</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>6005</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>7045</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>4634</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 서비스 설치 이벤트.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 서비스 설치 이벤트.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>PowerShell 스크립트 블록 내용을 기록하는 이벤트 ID는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>4104</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>4688</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>4720</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>1006</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> Microsoft-Windows-PowerShell/Operational 로그.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> Microsoft-Windows-PowerShell/Operational 로그.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1501,25 +1561,25 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>제218조</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>제308조의2</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>제313조</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 범위를 정한 출력·복제가 원칙이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 범위를 정한 출력·복제가 원칙이다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>소유자·소지자·보관자가 자발적으로 제출한 물건을 영장 없이 압수할 수 있도록 한 조문은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>제106조</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>제121조</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>제215조</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>제218조</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 임의제출. 다만 전자정보는 관련성 범위로 한정된다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 임의제출. 다만 전자정보는 관련성 범위로 한정된다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>반출한 매체를 수사기관 사무실에서 탐색할 때의 설명으로 옳지 않은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>압수·수색의 일부다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>피압수자 측 참여권을 보장해야 한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>영장 범위를 벗어난 정보도 자유롭게 출력할 수 있다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>압수한 정보의 목록을 교부해야 한다</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 무관 정보의 임의 탐색·출력은 위법이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 무관 정보의 임의 탐색·출력은 위법이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>영장 범위의 정보를 탐색하던 중 다른 범죄의 증거를 발견했을 때 적법하게 압수하는 방법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>그대로 출력한다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>피압수자에게 알리지 않고 복제한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>탐색을 중단하고 별도 영장을 발부받는다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>종전 영장에 추가 기재한다</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 별건 정보 압수에는 새 영장이 필요하다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 별건 정보 압수에는 새 영장이 필요하다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1708,31 +1768,31 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>제308조</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>제308조의2</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>제318조</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 위법수집증거 배제 법칙.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 위법수집증거 배제 법칙.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>해킹 도구 파일이 피고인 PC에 존재한다는 사실 자체를 증거로 쓰는 경우에 대한 설명으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>전문법칙이 적용되어 제313조 요건이 필요하다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>비진술 증거로 전문법칙이 적용되지 않는다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>증거로 쓸 수 없다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>피고인 동의가 반드시 필요하다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 내용의 진실성이 아니라 존재 자체가 증거다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 내용의 진실성이 아니라 존재 자체가 증거다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>작성자가 성립의 진정을 부인해도 디지털포렌식 자료로 증명할 수 있게 한 개정 시기와 조문은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>2007년, 제106조</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>2011년, 제218조</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>2016년, 제313조</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>2020년, 제312조</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 2016년 개정된 제313조 제2항.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 2016년 개정된 제313조 제2항.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>출력물이 원본 매체의 내용과 같다는 요건은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>동일성</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>진정성</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>관련성</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>적시성</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 무결성은 압수 이후 변경되지 않았음을 뜻한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 무결성은 압수 이후 변경되지 않았음을 뜻한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>송수신이 이미 끝난 이메일을 서버에서 가져오는 것에 대한 설명으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>통신제한조치(감청) 허가가 필요하다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>압수·수색 영장으로 압수한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>영장 없이 가져올 수 있다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>통신사실확인자료로만 요청할 수 있다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 실시간 감청과 구별한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 실시간 감청과 구별한다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1866,25 +1926,25 @@ $ sha256sum case01.pcap
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>NetFlow</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>웹셸</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>EVTX</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 저장 부담이 작아 오래 보관할 수 있다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 저장 부담이 작아 오래 보관할 수 있다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>일정 간격으로 같은 외부 주소에 작은 요청이 반복된다. 가장 먼저 의심할 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>정상 대용량 다운로드</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>악성코드 C2 비컨</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>DHCP 갱신 실패</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>ARP 스푸핑</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 주기성은 C2 통신의 대표 특징이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 주기성은 C2 통신의 대표 특징이다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>IP 주소를 특정 사용자·장치와 연결하는 데 가장 직접적인 로그는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>DHCP 임대 로그</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>웹 서버 오류 로그</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>DNS 캐시</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>방화벽 차단 로그</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> VPN·인증 로그도 함께 본다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> VPN·인증 로그도 함께 본다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>웹 로그에서 <code>%2e%2e%2f</code>가 반복된다. 의심할 공격은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>XSS</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>디렉터리 탐색</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>CSRF</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>서비스 거부</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> URL 인코딩된 ../ 이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> URL 인코딩된 ../ 이다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2039,25 +2099,25 @@ $ sha256sum case01.pcap
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>mysqlbinlog</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>fn_dblog</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>pg_waldump</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 아카이브 로그도 대상이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 아카이브 로그도 대상이다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>SQLite 테이블 리프 페이지의 페이지 타입 값은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>0x02</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>0x05</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>0x0A</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>0x0D</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 실제 레코드가 들어 있는 페이지다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 실제 레코드가 들어 있는 페이지다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>SQLite DB를 원본 그대로 SQLite 프로그램으로 열 때의 위험은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>페이지 크기가 바뀐다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>WAL이 체크포인트되어 과거 데이터가 사라질 수 있다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>인덱스가 삭제된다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>헤더 시그니처가 바뀐다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 사본으로 작업하고 WAL·SHM까지 보존한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 사본으로 작업하고 WAL·SHM까지 보존한다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>운영 중인 DB에서 선별 수집할 때 반드시 기록해야 하는 것이 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>실행한 쿼리</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>수집 계정과 시각</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>결과 파일의 해시</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>DB 관리자의 개인 연락처 목록 전체</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 재현성과 무결성을 위한 기록이 필요하다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 재현성과 무결성을 위한 기록이 필요하다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2216,25 +2276,25 @@ $ sha256sum case01.pcap
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>논리 획득</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>파일시스템 획득</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>유심 분석</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 논리 획득은 앱이 허용한 데이터 위주다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 논리 획득은 앱이 허용한 데이터 위주다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>압수한 스마트폰의 원격 초기화를 막기 위한 조치로 적절한 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>즉시 공장 초기화</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>패러데이 백 또는 비행기 모드</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>유심을 다른 기기에 장착</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>앱 업데이트</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 네트워크를 차단한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 네트워크를 차단한다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>iOS 백업에서 파일 목록과 실제 경로 정보를 담은 DB는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Manifest.db</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>sms.db</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>contacts2.db</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>SRUDB.dat</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 백업 파일은 해시 이름으로 저장되어 이 DB로 연결한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 백업 파일은 해시 이름으로 저장되어 이 DB로 연결한다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>iOS 앱 DB에서 <code>788918400</code>처럼 저장된 시각의 기준 시점은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>1601-01-01</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>1970-01-01</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>2001-01-01</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>1980-01-01</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 맥 절대 시간. 이 값은 2026년 1월 1일 0시(UTC)다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 맥 절대 시간. 이 값은 2026년 1월 1일 0시(UTC)다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2463,31 +2523,31 @@ $ sha256sum case01.pcap
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>windows.psscan</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>windows.info</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>windows.dlllist</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> pslist는 커널의 활성 목록만 따라간다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> pslist는 커널의 활성 목록만 따라간다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>다음 중 가장 의심스러운 부모-자식 프로세스 관계는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>explorer.exe → chrome.exe</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>services.exe → svchost.exe</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>winword.exe → powershell.exe</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>wininit.exe → services.exe</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 문서 매크로를 통한 악성 명령 실행의 전형이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 문서 매크로를 통한 악성 명령 실행의 전형이다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>예약 작업 생성을 기록하는 보안 이벤트 ID는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>4698</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>4720</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>4625</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>1102</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 작업 정의 XML은 C:\Windows\System32\Tasks에 남는다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 작업 정의 XML은 C:\Windows\System32\Tasks에 남는다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>NIST 침해사고 대응 절차에서 탐지 및 분석 다음 단계는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>준비</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>봉쇄·근절·복구</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>사후 활동</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>수집</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 준비 → 탐지·분석 → 봉쇄·근절·복구 → 사후 활동.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 준비 → 탐지·분석 → 봉쇄·근절·복구 → 사후 활동.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>악성코드를 실행하지 않고 문자열과 PE 구조를 살피는 분석은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>동적 분석</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>정적 분석</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>메모리 분석</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>네트워크 분석</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 패킹되어 있으면 정적 분석이 제한된다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 패킹되어 있으면 정적 분석이 제한된다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2616,19 +2676,19 @@ $ sha256sum case01.pcap
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>분석 과정</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>시간 기준 표기</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>보고서 표지 디자인</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 근거와 재현 가능한 과정이 핵심이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 근거와 재현 가능한 과정이 핵심이다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>인터넷에서 받은 파일이 최초 유입 경로인지 확인할 때 유용한 흔적은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Zone.Identifier 스트림과 브라우저 다운로드 기록</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>$UpCase</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>MBR 부트 코드</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>램 슬랙</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 다운로드 URL이 남을 수 있다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 다운로드 URL이 남을 수 있다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>보고서의 한계 항목에 적기에 가장 적절한 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>분석 도구 가격</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>복사 행위 자체는 직접 기록되지 않는다는 점</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>분석자 연락처</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>의뢰인 의견</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 확인 불가 사항과 대안 해석을 밝힌다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 확인 불가 사항과 대안 해석을 밝힌다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2668,37 +2728,37 @@ $ sha256sum case01.pcap
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>엔트리가 이미 다른 파일에 재사용되었다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>상주 파일이다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>ADS가 있다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 삭제 후 재사용 여부 판단에 쓴다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 삭제 후 재사용 여부 판단에 쓴다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>볼륨 섀도 복사본 삭제 명령의 실행 흔적을 찾을 때 적절하지 않은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>프리패치의 VSSADMIN.EXE</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>4688 이벤트의 명령줄</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>PowerShell 로그</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>MBR 파티션 테이블</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 실행·명령 기록을 본다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 실행·명령 기록을 본다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>외부 장치의 최초 연결 시각을 확인하기 좋은 파일은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>setupapi.dev.log</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>pagefile.sys</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>$UpCase</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>hiberfil.sys</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> C:\Windows\INF 폴더에 있다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> C:\Windows\INF 폴더에 있다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>위법하게 압수한 전자정보를 근거로 얻은 피의자 자백의 증거능력 판단과 관련 깊은 이론은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>자유심증주의</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>독수독과 이론</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>증거재판주의</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>전문법칙</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 인과관계 희석 등 예외도 함께 검토한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 인과관계 희석 등 예외도 함께 검토한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>임의제출받은 휴대폰 전자정보 압수의 범위에 대한 판례 법리로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>제출된 이상 모든 정보를 압수할 수 있다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>제출자 의사와 혐의 관련성에 따라 관련 정보로 한정된다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>영장이 있어야만 제출받을 수 있다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>피의자 참여권은 필요 없다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 참여권 보장도 요구된다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 참여권 보장도 요구된다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>감염 서버 대응 시 증거 보존 측면에서 가장 적절한 첫 조치는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>즉시 전원 차단</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>네트워크 격리 후 메모리 수집</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>운영체제 재설치</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>백신으로 전체 치료</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 휘발성 증거를 보존하면서 확산을 막는다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 휘발성 증거를 보존하면서 확산을 막는다.</p></div></li>
 </ol>
 
 <aside class="box box-tip">
@@ -2763,6 +2823,25 @@ $ sha256sum case01.pcap
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
   var body = document.body;
 
+
+  /* ---- motion: 단원 제목 밑줄 긋기, 순서 목록을 단계 경로로, 목차 위치 표시 ---- */
+  var seen = function(els, cls, th){
+    if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add(cls); }); return; }
+    var o = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add(cls); o.unobserve(e.target); } }); }, {threshold: th || .2, rootMargin:'0px 0px -10% 0px'});
+    els.forEach(function(e){ o.observe(e); });
+  };
+  var steps = $$('.ch-body > ol:not(.quiz), .ch-body > .keep + ol:not(.quiz)').filter(function(o){ return o.children.length >= 3; });
+  steps.forEach(function(o){ o.classList.add('steps'); Array.prototype.forEach.call(o.children, function(li, i){ li.style.setProperty('--i', i); }); });
+  seen(steps, 'on', .3);
+  seen($$('.ch-head'), 'on', .6);
+  var mark = document.createElement('span'); mark.className = 'toc-mark'; mark.setAttribute('aria-hidden', 'true');
+  var tocBox = $('.toc'); if (tocBox) tocBox.appendChild(mark);
+  window.__tocMark = function(a){
+    if (!a || !tocBox) { mark.style.opacity = 0; return; }
+    var r = a.getBoundingClientRect(), br = tocBox.getBoundingClientRect();
+    mark.style.opacity = 1;
+    mark.style.transform = 'translateY(' + (r.top - br.top) + 'px) scaleY(' + r.height + ')';
+  };
   /* ---- progress bar + toc spy ---- */
   var bar = $('.progress i');
   var chs = $$('.chapter');
@@ -2787,6 +2866,7 @@ $ sha256sum case01.pcap
       curSub = s;
       if (s && tocSub[s.id] && c && c.contains(s)) tocSub[s.id].classList.add('on');
     }
+    if (window.__tocMark) window.__tocMark((s && tocSub[s.id] && c && c.contains(s)) ? tocSub[s.id] : (c ? tocCh[c.id] : null));
   }
   addEventListener('scroll', function(){ if (!ticking){ ticking = true; requestAnimationFrame(spy); } }, {passive:true});
   spy();
@@ -2807,6 +2887,7 @@ $ sha256sum case01.pcap
     q.classList.add('done');
     $$('.opt', q).forEach(function(o){ if (+o.dataset.i === ans) o.classList.add('right'); });
     if (pick !== ans) b.classList.add('wrong');
+    q.classList.add(pick === ans ? 'got' : 'miss');
   });
   $$('.q').forEach(function(q){
     var t = document.createElement('button'); t.type = 'button'; t.className = 'ans-toggle'; t.textContent = '정답만 보기';
@@ -2845,7 +2926,6 @@ $ sha256sum case01.pcap
     body.classList.toggle('pick-mode', !all);
     body.classList.toggle('no-ans', !withAns);
     fillCover(ids);
-    revs.forEach(function(el){ el.classList.add('in'); });
     var t = document.title;
     if (!all && ids.length === 1) document.title = t.replace(' 교본', '') + ' - ' + $('#' + ids[0]).dataset.title;
     modal.hidden = true;
@@ -2863,7 +2943,6 @@ $ sha256sum case01.pcap
     body.classList.remove('pick-mode', 'no-ans'); chs.forEach(function(c){ c.classList.remove('pr'); });
     fillCover(null);
   });
-  addEventListener('beforeprint', function(){ revs.forEach(function(el){ el.classList.add('in'); }); });
   /* 브라우저 메뉴(Ctrl+P)로 바로 인쇄해도 표지 목록이 채워지도록 */
   fillCover(null);
 

@@ -85,7 +85,10 @@ html{scrollbar-color:var(--line) transparent}
 
 /* chapter */
 .chapter{padding-top:96px}
-.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:2px solid var(--text);position:relative}
+.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:1px solid var(--line);position:relative}
+.ch-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--text);transform-origin:0 50%}
+.js .ch-head::after{transform:scaleX(0);transition:transform 900ms var(--ease-io)}
+.js .ch-head.on::after{transform:none}
 .ch-head h2{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.025em;font-weight:800}
 .ch-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:14px;font-size:15px;color:var(--text-2)}
 .ch-meta .ch-n{font-variant-numeric:tabular-nums}
@@ -169,6 +172,53 @@ td code{white-space:nowrap}
 
 .end{margin-top:120px;padding-top:28px;border-top:1px solid var(--line);color:var(--text-2);font-size:15px}
 
+
+/* ===== motion ===== */
+/* 첫 화면: 제목 → 설명 → 버튼 순서로, 오른쪽 그림은 살짝 늦게 */
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(28px)}}
+.js .hero-text>*{animation:rise 640ms var(--ease-out) both}
+.js .hero-text>:nth-child(2){animation-delay:80ms}
+.js .hero-text>:nth-child(3){animation-delay:150ms}
+.js .hero-text>:nth-child(4){animation-delay:220ms}
+.js .hero-fig{animation:slideIn 800ms var(--ease-out) 200ms both}
+
+/* 순서 목록 → 단계 경로: 선이 위에서 아래로 그어지고 번호가 차례로 채워짐 */
+.ch-body ol.steps{list-style:none;padding-left:0;counter-reset:st;position:relative}
+.ch-body ol.steps::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.ch-body ol.steps::after{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--accent);transform-origin:50% 0}
+.ch-body ol.steps>li{counter-increment:st;position:relative;padding-left:44px;margin:0 0 12px;min-height:28px}
+.ch-body ol.steps>li::before{content:counter(st);position:absolute;left:0;top:.1em;width:28px;height:28px;border-radius:50%;box-sizing:border-box;
+  display:grid;place-items:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;
+  background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent);z-index:1}
+.js .ch-body ol.steps::after{transform:scaleY(0);transition:transform 1100ms var(--ease-io)}
+.js .ch-body ol.steps.on::after{transform:none}
+.js .ch-body ol.steps>li::before{background:var(--bg);color:var(--text-2);border-color:var(--line);
+  transition:background-color 260ms var(--ease-out),color 260ms var(--ease-out),border-color 260ms var(--ease-out);
+  transition-delay:calc(var(--i) * 140ms + 120ms)}
+.js .ch-body ol.steps.on>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* 목차: 지금 읽는 위치를 따라 움직이는 막대 */
+.toc{position:relative}
+.toc-mark{position:absolute;left:0;top:0;width:2px;height:1px;background:var(--accent);transform-origin:0 0;opacity:0;pointer-events:none;
+  transition:transform 320ms var(--ease-io),opacity 200ms var(--ease-out)}
+
+/* 문제: 정답은 왼쪽부터 채워지고 체크가 그려짐, 오답은 짧게 흔들림, 해설은 아래에서 올라옴 */
+.opt{position:relative;overflow:hidden}
+.opt>span{position:relative}
+.opt::before{content:"";position:absolute;inset:0;background:var(--ok-bg);transform:scaleX(0);transform-origin:0 50%;transition:transform 420ms var(--ease-out)}
+.opt.right::before{transform:none}
+.opt.right{background:#fff}
+.opt.wrong{animation:shake 320ms var(--ease-out)}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.opt.right .n{color:var(--ok);font-weight:700}
+.q.done .ans{animation:rise 360ms var(--ease-out) 120ms both}
+.ans-ok{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.ans-ok path{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.q.got .ans-ok path{animation:draw 420ms var(--ease-out) 180ms forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.q:not(.got) .ans-ok{display:none}
+
 /* modal */
 .modal[hidden]{display:none}
 .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}
@@ -230,6 +280,10 @@ td code{white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none;transition:none}
+  .js .ch-body ol.steps>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);transition:none}
+  .opt::before,.toc-mark{transition:none}
+  .ans-ok path{stroke-dashoffset:0}
   *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important}
   .sidebar{transition:none}
 }
@@ -242,6 +296,12 @@ td code{white-space:nowrap}
   html,body{background:#fff;font-size:10pt;line-height:1.62;scroll-behavior:auto}
   .topbar,.progress,.sidebar,.hero,.ch-pdf,.modal,.fig-ctrl,.ans-toggle,.no-print,.end{display:none !important}
   .layout{display:block;padding:0;max-width:none}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none !important}
+  .js .ch-body ol.steps>li::before{background:var(--accent) !important;color:var(--accent-ink) !important;border-color:var(--accent) !important}
+  .ch-body ol.steps::before,.ch-body ol.steps::after{display:none}
+  .ch-body ol.steps>li{padding-left:9mm}
+  .ch-body ol.steps>li::before{width:6mm;height:6mm;font-size:8.5pt}
+  .opt::before,.toc-mark,.ans-ok{display:none !important}
   .content{max-width:none;padding:0}
   body.pick-mode .chapter:not(.pr){display:none !important}
 
@@ -951,43 +1011,43 @@ $ cat /etc/os-release   # 배포판 정보
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>리누스 토르발스</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>켄 톰슨</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>앤드루 타넨바움</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 1991년 리누스 토르발스가 공개했다. 스톨먼은 GNU·FSF, 켄 톰슨은 유닉스, 타넨바움은 미닉스.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 1991년 리누스 토르발스가 공개했다. 스톨먼은 GNU·FSF, 켄 톰슨은 유닉스, 타넨바움은 미닉스.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>수정한 프로그램을 재배포할 때 반드시 같은 라이선스로 소스 코드를 공개해야 하는 라이선스는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>BSD</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>MIT</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>GPL</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Apache</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> GPL은 카피레프트 라이선스다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> GPL은 카피레프트 라이선스다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>라이브러리를 단순히 링크해서 사용하는 프로그램은 소스 공개 의무가 없는 라이선스는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>GPL</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>LGPL</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>MPL</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>AGPL</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> LGPL이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> LGPL이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>다음 중 데비안 계열 배포판이 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Ubuntu</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Linux Mint</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Rocky Linux</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Kali Linux</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> Rocky Linux는 RHEL과 호환되는 레드햇 계열이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> Rocky Linux는 RHEL과 호환되는 레드햇 계열이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>사용자 명령을 해석해 커널에 전달하는 리눅스 구성 요소는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>커널</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>셸</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>파일 시스템</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>부트로더</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 셸은 명령 해석기다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 셸은 명령 해석기다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>리눅스의 특징으로 옳지 않은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>멀티유저, 멀티태스킹을 지원한다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>대부분 어셈블리어로 작성되어 이식성이 낮다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>POSIX 표준을 따른다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>커널 기능을 모듈로 추가·제거할 수 있다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 대부분 C 언어로 작성되어 이식성이 높다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 대부분 C 언어로 작성되어 이식성이 높다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>1983년 자유 소프트웨어로 유닉스 호환 운영체제를 만들기 위해 시작된 프로젝트는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>BSD</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>GNU</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Minix</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>POSIX</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 리처드 스톨먼의 GNU 프로젝트다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 리처드 스톨먼의 GNU 프로젝트다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1365,49 +1425,49 @@ $ runlevel                                 # 이전/현재 런레벨 (예: N 5)
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>4</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>16</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>128</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 주 파티션 최대 4개. 더 필요하면 확장 파티션 안에 논리 파티션을 만든다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 주 파티션 최대 4개. 더 필요하면 확장 파티션 안에 논리 파티션을 만든다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>/dev/sda 디스크에 MBR 방식으로 주 파티션 2개와 확장 파티션을 만들고 그 안에 논리 파티션을 하나 만들었다. 논리 파티션의 장치명은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>/dev/sda3</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>/dev/sda4</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>/dev/sda5</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>/dev/sda6</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 논리 파티션은 항상 5번부터 시작한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 논리 파티션은 항상 5번부터 시작한다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>RHEL 7 이후 레드햇 계열의 기본 파일 시스템은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>ext3</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ext4</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>xfs</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>btrfs</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> xfs다. 데비안·우분투는 ext4가 기본.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> xfs다. 데비안·우분투는 ext4가 기본.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>GRUB2 설정을 바꾼 뒤 레드햇 계열에서 설정 파일을 다시 생성하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>lilo</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>grub2-mkconfig -o /boot/grub2/grub.cfg</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>grub-install /etc/default/grub</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>update-initramfs</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> /etc/default/grub을 수정하고 grub2-mkconfig로 grub.cfg를 만든다. 우분투는 update-grub.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> /etc/default/grub을 수정하고 grub2-mkconfig로 grub.cfg를 만든다. 우분투는 update-grub.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>그래픽 환경으로 부팅하는 systemd target은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>multi-user.target</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>rescue.target</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>graphical.target</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>default.target</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 런레벨 5에 해당한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 런레벨 5에 해당한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>커널과 프로세스 정보를 담고 있는 가상 파일 시스템 디렉터리는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>/etc</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>/proc</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>/var</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>/usr</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> /proc/cpuinfo, /proc/meminfo, /proc/[PID] 등.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> /proc/cpuinfo, /proc/meminfo, /proc/[PID] 등.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>시스템 로그 파일이 주로 저장되는 디렉터리는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>/etc/log</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>/var/log</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>/tmp/log</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>/usr/log</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> /var/log/messages, /var/log/secure 등.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> /var/log/messages, /var/log/secure 등.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>부팅 과정에서 커널이 처음 실행하는 프로세스로, PID 1번인 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>bash</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>grub</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>systemd</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>kthreadd</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 현재 대부분의 배포판은 systemd가 PID 1이다. 예전에는 init.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 현재 대부분의 배포판은 systemd가 PID 1이다. 예전에는 init.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1914,55 +1974,55 @@ $ tar cvJf backup.tar.xz /etc      # xz 압축
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>계정명:비밀번호:UID:GID:설명:홈:셸</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>계정명:UID:GID:비밀번호:홈:설명:셸</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>UID:계정명:비밀번호:GID:설명:셸:홈</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 계정명:x:UID:GID:GECOS:홈디렉터리:로그인셸.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 계정명:x:UID:GID:GECOS:홈디렉터리:로그인셸.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>새로 생성되는 사용자의 홈 디렉터리에 기본으로 복사될 파일을 두는 디렉터리는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>/etc/default</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>/etc/skel</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>/home/default</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>/etc/profile.d</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> /etc/skel의 내용이 복사된다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> /etc/skel의 내용이 복사된다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>사용자를 삭제하면서 홈 디렉터리까지 함께 지우는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>userdel kim</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>userdel -r kim</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>usermod -L kim</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>deluser -h kim</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> -r 옵션이 홈 디렉터리와 메일 스풀까지 삭제한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> -r 옵션이 홈 디렉터리와 메일 스풀까지 삭제한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>기존 보조 그룹을 유지하면서 kim을 docker 그룹에 추가하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>usermod -G docker kim</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>usermod -aG docker kim</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>useradd -G docker kim</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>groupmod -a kim docker</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> -a 없이 -G만 쓰면 기존 보조 그룹이 docker 하나로 바뀐다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> -a 없이 -G만 쓰면 기존 보조 그룹이 docker 하나로 바뀐다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>심볼릭 링크에 대한 설명으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>원본과 같은 inode 번호를 가진다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>원본을 삭제해도 링크로 내용을 볼 수 있다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>디렉터리와 다른 파일 시스템의 파일도 가리킬 수 있다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>ln 명령에 옵션 없이 만든다</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> ①②④는 하드 링크의 설명이다. 심볼릭 링크는 ln -s.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> ①②④는 하드 링크의 설명이다. 심볼릭 링크는 ln -s.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>다음 중 /etc/var 디렉터리 아래의 'log'로 끝나는 일반 파일만 찾는 명령은? (오류 메시지 무시)</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>find /etc/var -name "*log" -type f</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>find /etc/var -name "log*" -type d</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>locate -f /etc/var log</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>grep -r log /etc/var</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> -name "*log"는 log로 끝나는 이름, -type f는 일반 파일.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> -name "*log"는 log로 끝나는 이름, -type f는 일반 파일.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>압축된 backup.tar.gz 파일을 현재 디렉터리에 푸는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>tar cvzf backup.tar.gz</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>tar xvzf backup.tar.gz</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>tar tvzf backup.tar.gz</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>gzip -c backup.tar.gz</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> x 풀기, v 과정 표시, z gzip, f 파일명. c는 생성, t는 목록.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> x 풀기, v 과정 표시, z gzip, f 파일명. c는 생성, t는 목록.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>실시간으로 로그 파일 끝에 추가되는 내용을 확인할 때 쓰는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>head -f</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>tail -f</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>cat -f</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>less -n</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> tail -f는 파일이 커지는 것을 계속 보여준다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> tail -f는 파일이 커지는 것을 계속 보여준다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>/etc/shadow 파일의 두 번째 필드가 '!'로 시작할 때의 의미는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>비밀번호가 없다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>계정이 잠겨 있다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>관리자 계정이다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>비밀번호가 만료되었다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> passwd -l이나 usermod -L로 잠그면 암호 앞에 !가 붙는다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> passwd -l이나 usermod -L로 잠그면 암호 앞에 !가 붙는다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2375,61 +2435,61 @@ UUID=5a1b...cc2                           swap         swap  defaults        0  
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>754</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>715</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>741</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> rwx = 7, r-x = 5, --x = 1.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> rwx = 7, r-x = 5, --x = 1.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>umask가 027일 때 새로 만든 디렉터리의 권한은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>640</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>750</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>755</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>777</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 777 − 027 = 750. 파일이면 666 − 027 = 640.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 777 − 027 = 750. 파일이면 666 − 027 = 640.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>누구나 파일을 만들 수 있지만 다른 사용자의 파일은 삭제할 수 없게 하는 특수 권한은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>SetUID</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>SetGID</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Sticky Bit</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>umask</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> /tmp에 설정된 Sticky Bit(1000)다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> /tmp에 설정된 Sticky Bit(1000)다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>권한이 -rwsr-xr-x인 파일의 8진수 권한은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>755</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>2755</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>4755</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>1755</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 소유자 실행 자리의 s는 SetUID(4000). 4000 + 755.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 소유자 실행 자리의 s는 SetUID(4000). 4000 + 755.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>/etc/fstab의 여섯 번째 필드에 대한 설명으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>마운트 옵션</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>dump 백업 여부</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>부팅 시 fsck 검사 순서, 루트는 1</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>파일 시스템 종류</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 0은 검사하지 않음, 1은 루트, 2는 그 밖의 파일 시스템.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 0은 검사하지 않음, 1은 루트, 2는 그 밖의 파일 시스템.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>디렉터리별 디스크 사용량의 합계를 사람이 읽기 쉬운 단위로 보는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>df -h</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>du -sh</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>fdisk -l</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>lsblk -f</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> df는 파일 시스템 단위, du는 디렉터리·파일 단위.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> df는 파일 시스템 단위, du는 디렉터리·파일 단위.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>디스크 1개가 고장 나도 데이터가 보존되면서, 디스크 4개로 구성했을 때 3개분의 용량을 쓸 수 있는 RAID는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>RAID 0</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>RAID 1</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>RAID 5</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>RAID 6</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> RAID 5는 N − 1 용량. RAID 6은 N − 2.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> RAID 5는 N − 1 용량. RAID 6은 N − 2.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>ext2 파일 시스템에 저널링 기능을 추가해 ext3로 바꾸는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>mkfs -j</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>tune2fs -j</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>fsck -j</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>e2label -j</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> tune2fs -j로 저널을 추가한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> tune2fs -j로 저널을 추가한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>디스크 쿼터에서 일정 유예 기간 동안 초과를 허용하는 제한은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>하드 리밋</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>소프트 리밋</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>inode 리밋</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>그룹 리밋</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 소프트 리밋은 경고 후 유예 기간(grace period)까지 초과를 허용한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 소프트 리밋은 경고 후 유예 기간(grace period)까지 초과를 허용한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>파일의 소유자와 그룹을 kim, dev로 한 번에 바꾸는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>chown kim dev file</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>chown kim:dev file</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>chgrp kim:dev file</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>chmod kim:dev file</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> chown 소유자:그룹 파일.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> chown 소유자:그룹 파일.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2875,49 +2935,49 @@ $ bash hello.sh          # 실행 권한 없어도 됨
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>csh</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>ksh</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>bash</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> Bourne Again Shell이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> Bourne Again Shell이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>변수를 자식 프로세스에서도 사용할 수 있게 하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>set</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>export</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>unset</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>alias</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> export로 환경 변수로 만든다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> export로 환경 변수로 만든다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>모든 사용자에게 적용되며 로그인할 때 실행되는 환경 설정 파일은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>~/.bashrc</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>~/.bash_profile</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>/etc/profile</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>~/.bash_logout</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> /etc/profile은 시스템 전체 로그인 설정이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> /etc/profile은 시스템 전체 로그인 설정이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>명령의 표준 출력과 표준 오류를 모두 result.txt에 저장하는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>cmd &gt; result.txt</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>cmd 2&gt; result.txt</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>cmd &gt; result.txt 2&gt;&amp;1</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>cmd &lt; result.txt</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 표준 출력을 파일로 보내고 2&gt;&amp;1로 오류도 같은 곳으로 보낸다. cmd &amp;&gt; result.txt도 같다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 표준 출력을 파일로 보내고 2&gt;&amp;1로 오류도 같은 곳으로 보낸다. cmd &amp;&gt; result.txt도 같다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>바로 전에 실행한 명령을 다시 실행하는 히스토리 기호는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>!!</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>!$</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>!0</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>^^</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> !!는 직전 명령. !$는 직전 명령의 마지막 인수.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> !!는 직전 명령. !$는 직전 명령의 마지막 인수.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>echo '$HOME'의 출력 결과는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>/home/student</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>$HOME</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>HOME</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>빈 줄</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 작은따옴표 안은 모두 문자 그대로 출력된다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 작은따옴표 안은 모두 문자 그대로 출력된다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>셸 스크립트에서 전달된 인수의 개수를 나타내는 특수 변수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>$0</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>$#</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>$?</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>$$</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> $0 스크립트 이름, $? 종료 상태, $$ PID.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> $0 스크립트 이름, $? 종료 상태, $$ PID.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>앞 명령이 성공했을 때만 뒤 명령을 실행하는 연결 기호는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>;</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>&amp;&amp;</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>||</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>|</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> ;는 무조건 차례로, ||는 실패 시, |는 파이프.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> ;는 무조건 차례로, ||는 실패 시, |는 파이프.</p></div></li>
 </ol>
   </div>
 </section>
@@ -3177,55 +3237,55 @@ $ journalctl -f                # 실시간 로그
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>SIGINT(2)</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>SIGKILL(9)</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>SIGTERM(15)</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 기본값은 SIGTERM(15), 정상 종료 요청이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 기본값은 SIGTERM(15), 정상 종료 요청이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>터미널에서 Ctrl + Z를 눌렀을 때 전달되는 시그널은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>SIGINT</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>SIGTSTP</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>SIGQUIT</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>SIGKILL</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> Ctrl + Z는 SIGTSTP(20), Ctrl + C는 SIGINT(2).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> Ctrl + Z는 SIGTSTP(20), Ctrl + C는 SIGINT(2).</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>실행은 종료되었지만 부모 프로세스가 종료 상태를 회수하지 않아 남아 있는 프로세스의 상태 코드는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>R</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>S</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>T</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Z</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 좀비(Zombie) 프로세스다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 좀비(Zombie) 프로세스다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>일시 정지된 작업을 백그라운드에서 계속 실행하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>fg</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>bg</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>jobs</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>nohup</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> bg %작업번호.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> bg %작업번호.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>NI 값의 범위와 가장 높은 우선순위로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>0 ~ 39, 39</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>−20 ~ 19, −20</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>−20 ~ 19, 19</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>0 ~ 99, 0</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 값이 작을수록 우선순위가 높다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 값이 작을수록 우선순위가 높다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>매주 월요일부터 금요일까지 오전 6시 30분에 실행하는 crontab 설정은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>6 30 * * 1-5 명령</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>30 6 * * 1-5 명령</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>30 6 1-5 * * 명령</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>30 6 * 1-5 * 명령</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 분 시 일 월 요일 순서.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 분 시 일 월 요일 순서.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>사용자가 로그아웃해도 프로세스가 계속 실행되도록 하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>nice</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>nohup</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>renice</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>at</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> nohup은 SIGHUP을 무시하게 해 로그아웃 후에도 실행을 유지한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> nohup은 SIGHUP을 무시하게 해 로그아웃 후에도 실행을 유지한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>서비스가 부팅 시 자동으로 시작되도록 설정하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>systemctl start httpd</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>systemctl enable httpd</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>systemctl status httpd</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>systemctl reload httpd</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> enable은 자동 시작 등록, start는 지금 시작.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> enable은 자동 시작 등록, start는 지금 시작.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>프로세스를 부모-자식 관계의 트리 형태로 보여주는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>top</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>pstree</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>jobs</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>pgrep</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> pstree다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> pstree다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -3605,43 +3665,43 @@ $ vimtutor             # vim 연습 프로그램
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>a</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>o</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>O</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> o는 아래, O는 위에 새 줄.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> o는 아래, O는 위에 새 줄.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>vi에서 저장하지 않고 강제로 종료하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>:wq</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>:q!</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>:x</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>ZZ</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> :wq, :x, ZZ는 저장하고 종료.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> :wq, :x, ZZ는 저장하고 종료.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>vi에서 파일 전체의 'linux'를 모두 'Linux'로 바꾸는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>:s/linux/Linux/</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>:s/linux/Linux/g</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>:%s/linux/Linux/g</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>/linux/Linux/g</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> %는 파일 전체, g는 한 줄 안의 모든 일치.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> %는 파일 전체, g는 한 줄 안의 모든 일치.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>vi 명령 모드에서 현재 줄을 포함해 5줄을 복사하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>5dd</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>5yy</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>5p</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>5x</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> yy가 줄 복사, dd는 줄 삭제(잘라내기).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> yy가 줄 복사, dd는 줄 삭제(잘라내기).</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>vim을 개발한 사람은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>빌 조이</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>리처드 스톨먼</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>브람 무레나르</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>리누스 토르발스</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> vi는 빌 조이, emacs는 리처드 스톨먼.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> vi는 빌 조이, emacs는 리처드 스톨먼.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>vi에서 줄 번호를 표시하는 설정은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>:set nu</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>:set ai</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>:set ts=4</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>:set ic</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> :set number와 같다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> :set number와 같다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>pico를 기반으로 GNU 프로젝트에서 만든 편집기로, 화면 하단에 단축키 안내가 나오는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>emacs</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>nano</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>gedit</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>joe</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> nano다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> nano다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -3959,55 +4019,55 @@ $ lprm 12
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>-qi</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>-ql</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>-qf</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> -qf 파일경로. -ql은 반대로 패키지가 설치한 파일 목록.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> -qf 파일경로. -ql은 반대로 패키지가 설치한 파일 목록.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>이미 설치된 패키지인 경우에만 업그레이드하는 rpm 옵션은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>-i</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>-U</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>-F</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>-e</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> -F(Freshen). -U는 설치되어 있지 않으면 새로 설치한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> -F(Freshen). -U는 설치되어 있지 않으면 새로 설치한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>데비안 계열에서 설정 파일까지 완전히 삭제하는 dpkg 옵션은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>-r</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>-P</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>-l</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>-L</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> -P(purge). -r은 설정 파일을 남긴다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> -P(purge). -r은 설정 파일을 남긴다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>데비안 계열에서 설치 가능한 패키지 목록(인덱스)을 저장소로부터 갱신하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>apt-get upgrade</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>apt-get update</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>apt-get install</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>apt-cache search</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> update는 목록 갱신, upgrade는 실제 패키지 업그레이드.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> update는 목록 갱신, upgrade는 실제 패키지 업그레이드.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>소스 코드 설치의 일반적인 순서는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>make → configure → make install</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>configure → make → make install</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>make install → configure → make</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>configure → make install → make</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> configure로 Makefile을 만들고, make로 컴파일, make install로 설치.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> configure로 Makefile을 만들고, make로 컴파일, make install로 설치.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>실행 파일이 사용하는 공유 라이브러리 목록을 확인하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>ldconfig</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ldd</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>lsmod</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>ldd.conf</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> ldd다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> ldd다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>현재 리눅스에서 표준으로 쓰이며 웹 브라우저로도 관리할 수 있는 인쇄 시스템은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>LPRng</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>CUPS</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>SANE</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>ALSA</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> CUPS. SANE은 스캐너, ALSA는 사운드.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> CUPS. SANE은 스캐너, ALSA는 사운드.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>System V 계열의 인쇄 명령이 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>lp</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>lpstat</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>cancel</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>lpr</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> lpr, lpq, lprm, lpc는 BSD 계열.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> lpr, lpq, lprm, lpc는 BSD 계열.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>리눅스 커널의 기본 사운드 드라이버 체계는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>OSS</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ALSA</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>CUPS</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>SANE</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> ALSA가 현재 표준이다. OSS는 초기 사운드 시스템.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> ALSA가 현재 표준이다. OSS는 초기 사운드 시스템.</p></div></li>
 </ol>
   </div>
 </section>
@@ -4156,49 +4216,49 @@ $ ssh -X user@server              # SSH X11 포워딩 (가장 안전한 원격 X
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>네트워크를 통해 원격 프로그램 화면을 띄울 수 있다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>커널에 포함되어 있어 X 윈도가 멈추면 시스템도 멈춘다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>윈도 매니저를 자유롭게 바꿀 수 있다</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> X 윈도는 커널과 별개로 동작한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> X 윈도는 커널과 별개로 동작한다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>X 윈도에서 사용자의 키보드·마우스 입력과 화면 출력을 담당하는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>X 서버</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>X 클라이언트</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>윈도 매니저</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>디스플레이 매니저</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 사용자 앞의 컴퓨터에서 실행되는 X 서버가 입출력을 담당한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 사용자 앞의 컴퓨터에서 실행되는 X 서버가 입출력을 담당한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>GNOME 데스크톱 환경이 사용하는 툴킷은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Qt</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>GTK+</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Motif</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Xlib</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> KDE는 Qt를 쓴다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> KDE는 Qt를 쓴다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>그래픽 로그인 화면을 제공하는 디스플레이 매니저가 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>GDM</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>SDDM</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>LightDM</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>KWin</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> KWin은 KDE의 윈도 매니저다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> KWin은 KDE의 윈도 매니저다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>원격 호스트 192.168.1.5의 X 클라이언트가 내 X 서버에 접속하도록 허용하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>xauth add 192.168.1.5</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>xhost +192.168.1.5</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>export DISPLAY=192.168.1.5</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>startx 192.168.1.5</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> xhost +호스트로 허용한다. DISPLAY는 클라이언트 쪽에서 화면을 보낼 서버를 지정하는 변수.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> xhost +호스트로 허용한다. DISPLAY는 클라이언트 쪽에서 화면을 보낼 서버를 지정하는 변수.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>LibreOffice에서 스프레드시트 작업을 하는 프로그램은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Writer</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Calc</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Impress</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Draw</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> Writer 문서, Impress 프레젠테이션, Draw 그림.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> Writer 문서, Impress 프레젠테이션, Draw 그림.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>다음 중 이미지 편집 프로그램은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>GIMP</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Totem</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Rhythmbox</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Evince</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> Totem 동영상, Rhythmbox 음악, Evince PDF.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> Totem 동영상, Rhythmbox 음악, Evince PDF.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>X 윈도를 대체하기 위해 만들어진 차세대 디스플레이 서버 프로토콜은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>XCB</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Wayland</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Xlib</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>VNC</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> Wayland다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> Wayland다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -4747,61 +4807,61 @@ $ ssh-copy-id user@host          # 공개키 등록 (비밀번호 없이 접속)
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ARP</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>ICMP</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>DHCP</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> ARP. RARP는 반대(MAC → IP).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> ARP. RARP는 반대(MAC → IP).</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>192.168.1.100/27이 속한 네트워크의 브로드캐스트 주소는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>192.168.1.95</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>192.168.1.111</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>192.168.1.127</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>192.168.1.255</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> /27은 32개씩: 96~127 블록. 브로드캐스트는 127.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> /27은 32개씩: 96~127 블록. 브로드캐스트는 127.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>다음 중 사설 IP 주소가 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>10.10.1.1</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>172.20.5.5</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>192.168.100.1</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>172.32.0.1</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 172.16.0.0 ~ 172.31.255.255까지만 사설 IP다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 172.16.0.0 ~ 172.31.255.255까지만 사설 IP다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>DNS 서버 주소를 설정하는 파일은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>/etc/hosts</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>/etc/hostname</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>/etc/resolv.conf</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>/etc/services</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> nameserver 항목으로 지정한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> nameserver 항목으로 지정한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>목적지까지 패킷이 거쳐 가는 라우터 경로를 확인하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>ping</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>traceroute</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>netstat</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>nslookup</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> traceroute다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> traceroute다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>서비스와 포트 번호의 연결로 옳지 않은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>SSH – 22</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>SMTP – 25</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>DNS – 53</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>POP3 – 143</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> POP3는 110, IMAP이 143.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> POP3는 110, IMAP이 143.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>리눅스와 윈도우 사이에 파일과 프린터를 공유할 때 사용하는 서비스는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>NFS</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Samba</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>BIND</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>vsftpd</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> Samba는 SMB/CIFS 프로토콜로 윈도우와 공유한다. NFS는 리눅스·유닉스 간.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> Samba는 SMB/CIFS 프로토콜로 윈도우와 공유한다. NFS는 리눅스·유닉스 간.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>OSI 7계층 중 라우터가 동작하는 계층은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>물리 계층</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>데이터 링크 계층</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>네트워크 계층</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>전송 계층</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 라우터는 IP 주소를 보고 경로를 결정하는 3계층 장비다. 스위치는 2계층.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 라우터는 IP 주소를 보고 경로를 결정하는 3계층 장비다. 스위치는 2계층.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>IPv6에 대한 설명으로 옳지 않은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>128비트 주소 체계다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>브로드캐스트 주소를 사용한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>연속된 0은 ::로 한 번만 줄일 수 있다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>16진수로 표기한다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> IPv6에는 브로드캐스트가 없고 멀티캐스트·애니캐스트를 사용한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> IPv6에는 브로드캐스트가 없고 멀티캐스트·애니캐스트를 사용한다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>현재 시스템에서 대기(LISTEN) 중인 TCP 포트와 프로세스를 숫자로 확인하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>ss -tlnp</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ping -c 1</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>ip route</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>dig -t</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> t TCP, l 대기 상태, n 숫자, p 프로세스. netstat -tlnp도 같다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> t TCP, l 대기 상태, n 숫자, p 프로세스. netstat -tlnp도 같다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -5040,55 +5100,55 @@ $ docker images
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>부하 분산 클러스터</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>고가용성 클러스터</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>그리드 클러스터</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> HA(High Availability) 클러스터. Heartbeat 등을 사용한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> HA(High Availability) 클러스터. Heartbeat 등을 사용한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>리눅스 커널에 포함된 가상화 기술은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>VirtualBox</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>KVM</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>VMware Workstation</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Hyper-V</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> KVM(Kernel-based Virtual Machine).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> KVM(Kernel-based Virtual Machine).</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>게스트 운영체제의 커널을 수정해 하이퍼바이저와 직접 통신하게 함으로써 성능을 높이는 가상화 방식은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>전가상화</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>반가상화</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>컨테이너</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>에뮬레이션</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 반가상화(Para Virtualization)는 Xen이 대표적이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 반가상화(Para Virtualization)는 Xen이 대표적이다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>기존 운영체제 위에 프로그램 형태로 설치되는 Type 2 하이퍼바이저는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Xen</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>KVM</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>VMware ESXi</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>VirtualBox</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> Xen·KVM·ESXi는 Type 1(베어메탈)이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> Xen·KVM·ESXi는 Type 1(베어메탈)이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>여러 서버의 컨테이너를 자동으로 배포·확장·관리하는 오케스트레이션 도구는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Docker</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Kubernetes</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>QEMU</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>BusyBox</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> Kubernetes다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> Kubernetes다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>클라우드 서비스 모델 중 서버·스토리지·네트워크 같은 인프라를 제공하는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>SaaS</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>PaaS</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>IaaS</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>DaaS</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> IaaS다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> IaaS다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>OpenStack에서 인증(Identity) 서비스를 담당하는 구성 요소는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Nova</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Swift</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Keystone</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Horizon</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> Nova 컴퓨트, Swift 오브젝트 스토리지, Horizon 대시보드.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> Nova 컴퓨트, Swift 오브젝트 스토리지, Horizon 대시보드.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>다음 중 리눅스 커널 기반의 임베디드·모바일 운영체제가 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>안드로이드</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>타이젠</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>webOS</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>iOS</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> iOS는 애플의 Darwin(XNU) 기반이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> iOS는 애플의 Darwin(XNU) 기반이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>하둡의 분산 파일 시스템 이름은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>NFS</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>HDFS</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Ceph</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>GFS2</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> HDFS(Hadoop Distributed File System)와 MapReduce가 하둡의 핵심이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> HDFS(Hadoop Distributed File System)와 MapReduce가 하둡의 핵심이다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -5108,139 +5168,139 @@ $ docker images
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>수정한 프로그램을 배포할 때도 GPL로 소스를 공개해야 한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>상업적 판매가 금지된다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>특허권 사용 허락을 명시한 라이선스다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> GPL은 상업적 판매 자체는 허용한다. 특허권 명시는 Apache. (리눅스의 이해)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> GPL은 상업적 판매 자체는 허용한다. 특허권 명시는 Apache. (리눅스의 이해)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>리눅스 설치 시 반드시 필요한 파티션은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>/home</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>/boot</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>/ (루트)</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>/var</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 루트 파티션은 필수, swap은 권장. (설치)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 루트 파티션은 필수, swap은 권장. (설치)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>런레벨 3에 해당하는 systemd target은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>rescue.target</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>multi-user.target</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>graphical.target</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>reboot.target</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (부팅)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (부팅)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>ls -l 결과 첫 글자가 'l'인 파일의 종류는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>일반 파일</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>디렉터리</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>심볼릭 링크</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>블록 장치</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> (권한)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> (권한)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>/etc/shadow 파일에 저장되지 않는 정보는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>암호화된 비밀번호</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>비밀번호 최대 사용 기간</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>로그인 셸</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>계정 만료일</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 로그인 셸은 /etc/passwd의 일곱 번째 필드다. (사용자 관리)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 로그인 셸은 /etc/passwd의 일곱 번째 필드다. (사용자 관리)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>다음 명령 중 디렉터리와 하위 파일을 확인 없이 모두 삭제하는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>rmdir dir</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>rm dir</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>rm -rf dir</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>rm -i dir</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> rmdir은 빈 디렉터리만. (기본 명령어)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> rmdir은 빈 디렉터리만. (기본 명령어)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>권한이 drwxrwxrwt인 디렉터리의 8진수 권한은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>777</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>1777</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>2777</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>4777</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 기타 실행 자리의 t는 Sticky Bit(1000). (권한)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 기타 실행 자리의 t는 Sticky Bit(1000). (권한)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>umask 값이 002일 때 새로 만든 파일의 권한은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>664</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>775</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>644</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>755</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 666 − 002 = 664. 디렉터리는 775. (권한)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 666 − 002 = 664. 디렉터리는 775. (권한)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>ext 파일 시스템을 검사·복구할 때 먼저 해야 할 일은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>파일 시스템을 마운트한다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>파일 시스템을 언마운트한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>쿼터를 활성화한다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>재부팅한다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 마운트된 상태에서 fsck를 하면 손상될 수 있다. (파일 시스템)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 마운트된 상태에서 fsck를 하면 손상될 수 있다. (파일 시스템)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>로그인할 때마다 개인 사용자에게 적용되는 환경 설정 파일은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>/etc/profile</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>~/.bash_profile</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>/etc/bashrc</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>/etc/shells</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (셸)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (셸)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>다음 중 명령 치환 결과가 같은 것끼리 묶인 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span><code>date</code> 와 $(date)</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>'date' 와 "date"</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>$date 와 ${date}</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>!date 와 $(date)</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 백틱과 $( )는 모두 명령 치환이다. (셸)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 백틱과 $( )는 모두 명령 치환이다. (셸)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>PID가 1500인 프로세스를 강제로 종료하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>kill 1500</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>kill -1 1500</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>kill -9 1500</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>kill -15 1500</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> SIGKILL(9). (프로세스)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> SIGKILL(9). (프로세스)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>일반 사용자가 실행 중인 자신의 프로세스에 대해 할 수 있는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>NI 값을 −5로 낮춘다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>NI 값을 10으로 높인다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>다른 사용자의 프로세스 NI를 바꾼다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>PID를 변경한다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 일반 사용자는 우선순위를 낮추는(NI를 높이는) 것만 가능하다. (프로세스)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 일반 사용자는 우선순위를 낮추는(NI를 높이는) 것만 가능하다. (프로세스)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>crontab에서 '0 */3 * * *'의 의미는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>매일 3시 정각</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>3분마다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>3시간마다 정각</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>매월 3일</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 시 필드의 */3은 3시간 간격. (작업 예약)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 시 필드의 */3은 3시간 간격. (작업 예약)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>vi에서 커서가 있는 줄을 삭제하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>x</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>dd</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>dw</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>D</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> x 문자, dw 단어, D 커서부터 줄 끝. (편집기)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> x 문자, dw 단어, D 커서부터 줄 끝. (편집기)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>레드햇 계열에서 저장소를 이용해 의존성까지 해결하며 패키지를 설치하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>rpm -ivh</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>dnf install</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>dpkg -i</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>make install</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> rpm은 의존성을 자동 해결하지 못한다. (소프트웨어 설치)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> rpm은 의존성을 자동 해결하지 못한다. (소프트웨어 설치)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>설치된 rpm 패키지 전체 목록 중 'ssh'가 들어간 것을 찾는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>rpm -qa | grep ssh</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>rpm -ql ssh</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>rpm -qf ssh</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>rpm -e ssh</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> (소프트웨어 설치)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> (소프트웨어 설치)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>X 윈도에서 원격 프로그램 화면을 띄울 X 서버를 지정하는 환경 변수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>XSERVER</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>DISPLAY</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>TERM</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>XAUTH</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (X 윈도)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (X 윈도)</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>다음 중 KDE 데스크톱 환경과 관련 없는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Qt</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>KWin</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Konsole</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>GTK+</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> GTK+는 GNOME의 툴킷. (X 윈도)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> GTK+는 GNOME의 툴킷. (X 윈도)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>192.168.0.0/24 네트워크에서 호스트에 할당할 수 있는 IP 주소의 개수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>254</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>255</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>256</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>253</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 256 − 네트워크 주소 − 브로드캐스트 주소 = 254. (네트워크)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 256 − 네트워크 주소 − 브로드캐스트 주소 = 254. (네트워크)</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>도메인 이름에 해당하는 IP 주소를 조회하는 명령이 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>nslookup</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>dig</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>host</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>netstat</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> netstat은 연결·포트·라우팅 정보. (네트워크)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> netstat은 연결·포트·라우팅 정보. (네트워크)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>요청을 여러 서버에 나눠 처리하는 LVS가 해당하는 클러스터는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>고계산용</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>부하 분산</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>고가용성</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>스토리지</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (응용 분야)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (응용 분야)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>컨테이너 기술에 대한 설명으로 옳지 않은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>호스트 OS의 커널을 공유한다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>가상 머신보다 가볍고 빠르게 시작한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>각 컨테이너마다 별도의 게스트 OS 커널이 필요하다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>namespace와 cgroups를 기반으로 한다</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 별도 게스트 OS가 필요한 것은 가상 머신이다. (응용 분야)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 별도 게스트 OS가 필요한 것은 가상 머신이다. (응용 분야)</p></div></li>
 </ol>
 
 <aside class="box box-tip">
@@ -5309,6 +5369,25 @@ $ docker images
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
   var body = document.body;
 
+
+  /* ---- motion: 단원 제목 밑줄 긋기, 순서 목록을 단계 경로로, 목차 위치 표시 ---- */
+  var seen = function(els, cls, th){
+    if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add(cls); }); return; }
+    var o = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add(cls); o.unobserve(e.target); } }); }, {threshold: th || .2, rootMargin:'0px 0px -10% 0px'});
+    els.forEach(function(e){ o.observe(e); });
+  };
+  var steps = $$('.ch-body > ol:not(.quiz), .ch-body > .keep + ol:not(.quiz)').filter(function(o){ return o.children.length >= 3; });
+  steps.forEach(function(o){ o.classList.add('steps'); Array.prototype.forEach.call(o.children, function(li, i){ li.style.setProperty('--i', i); }); });
+  seen(steps, 'on', .3);
+  seen($$('.ch-head'), 'on', .6);
+  var mark = document.createElement('span'); mark.className = 'toc-mark'; mark.setAttribute('aria-hidden', 'true');
+  var tocBox = $('.toc'); if (tocBox) tocBox.appendChild(mark);
+  window.__tocMark = function(a){
+    if (!a || !tocBox) { mark.style.opacity = 0; return; }
+    var r = a.getBoundingClientRect(), br = tocBox.getBoundingClientRect();
+    mark.style.opacity = 1;
+    mark.style.transform = 'translateY(' + (r.top - br.top) + 'px) scaleY(' + r.height + ')';
+  };
   /* ---- progress bar + toc spy ---- */
   var bar = $('.progress i');
   var chs = $$('.chapter');
@@ -5333,6 +5412,7 @@ $ docker images
       curSub = s;
       if (s && tocSub[s.id] && c && c.contains(s)) tocSub[s.id].classList.add('on');
     }
+    if (window.__tocMark) window.__tocMark((s && tocSub[s.id] && c && c.contains(s)) ? tocSub[s.id] : (c ? tocCh[c.id] : null));
   }
   addEventListener('scroll', function(){ if (!ticking){ ticking = true; requestAnimationFrame(spy); } }, {passive:true});
   spy();
@@ -5353,6 +5433,7 @@ $ docker images
     q.classList.add('done');
     $$('.opt', q).forEach(function(o){ if (+o.dataset.i === ans) o.classList.add('right'); });
     if (pick !== ans) b.classList.add('wrong');
+    q.classList.add(pick === ans ? 'got' : 'miss');
   });
   $$('.q').forEach(function(q){
     var t = document.createElement('button'); t.type = 'button'; t.className = 'ans-toggle'; t.textContent = '정답만 보기';
@@ -5391,7 +5472,6 @@ $ docker images
     body.classList.toggle('pick-mode', !all);
     body.classList.toggle('no-ans', !withAns);
     fillCover(ids);
-    revs.forEach(function(el){ el.classList.add('in'); });
     var t = document.title;
     if (!all && ids.length === 1) document.title = t.replace(' 교본', '') + ' - ' + $('#' + ids[0]).dataset.title;
     modal.hidden = true;
@@ -5409,7 +5489,6 @@ $ docker images
     body.classList.remove('pick-mode', 'no-ans'); chs.forEach(function(c){ c.classList.remove('pr'); });
     fillCover(null);
   });
-  addEventListener('beforeprint', function(){ revs.forEach(function(el){ el.classList.add('in'); }); });
   /* 브라우저 메뉴(Ctrl+P)로 바로 인쇄해도 표지 목록이 채워지도록 */
   fillCover(null);
 

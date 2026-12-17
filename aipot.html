@@ -85,7 +85,10 @@ html{scrollbar-color:var(--line) transparent}
 
 /* chapter */
 .chapter{padding-top:96px}
-.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:2px solid var(--text);position:relative}
+.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:1px solid var(--line);position:relative}
+.ch-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--text);transform-origin:0 50%}
+.js .ch-head::after{transform:scaleX(0);transition:transform 900ms var(--ease-io)}
+.js .ch-head.on::after{transform:none}
 .ch-head h2{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.025em;font-weight:800}
 .ch-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:14px;font-size:15px;color:var(--text-2)}
 .ch-meta .ch-n{font-variant-numeric:tabular-nums}
@@ -169,6 +172,53 @@ td code{white-space:nowrap}
 
 .end{margin-top:120px;padding-top:28px;border-top:1px solid var(--line);color:var(--text-2);font-size:15px}
 
+
+/* ===== motion ===== */
+/* 첫 화면: 제목 → 설명 → 버튼 순서로, 오른쪽 그림은 살짝 늦게 */
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(28px)}}
+.js .hero-text>*{animation:rise 640ms var(--ease-out) both}
+.js .hero-text>:nth-child(2){animation-delay:80ms}
+.js .hero-text>:nth-child(3){animation-delay:150ms}
+.js .hero-text>:nth-child(4){animation-delay:220ms}
+.js .hero-fig{animation:slideIn 800ms var(--ease-out) 200ms both}
+
+/* 순서 목록 → 단계 경로: 선이 위에서 아래로 그어지고 번호가 차례로 채워짐 */
+.ch-body ol.steps{list-style:none;padding-left:0;counter-reset:st;position:relative}
+.ch-body ol.steps::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.ch-body ol.steps::after{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--accent);transform-origin:50% 0}
+.ch-body ol.steps>li{counter-increment:st;position:relative;padding-left:44px;margin:0 0 12px;min-height:28px}
+.ch-body ol.steps>li::before{content:counter(st);position:absolute;left:0;top:.1em;width:28px;height:28px;border-radius:50%;box-sizing:border-box;
+  display:grid;place-items:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;
+  background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent);z-index:1}
+.js .ch-body ol.steps::after{transform:scaleY(0);transition:transform 1100ms var(--ease-io)}
+.js .ch-body ol.steps.on::after{transform:none}
+.js .ch-body ol.steps>li::before{background:var(--bg);color:var(--text-2);border-color:var(--line);
+  transition:background-color 260ms var(--ease-out),color 260ms var(--ease-out),border-color 260ms var(--ease-out);
+  transition-delay:calc(var(--i) * 140ms + 120ms)}
+.js .ch-body ol.steps.on>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* 목차: 지금 읽는 위치를 따라 움직이는 막대 */
+.toc{position:relative}
+.toc-mark{position:absolute;left:0;top:0;width:2px;height:1px;background:var(--accent);transform-origin:0 0;opacity:0;pointer-events:none;
+  transition:transform 320ms var(--ease-io),opacity 200ms var(--ease-out)}
+
+/* 문제: 정답은 왼쪽부터 채워지고 체크가 그려짐, 오답은 짧게 흔들림, 해설은 아래에서 올라옴 */
+.opt{position:relative;overflow:hidden}
+.opt>span{position:relative}
+.opt::before{content:"";position:absolute;inset:0;background:var(--ok-bg);transform:scaleX(0);transform-origin:0 50%;transition:transform 420ms var(--ease-out)}
+.opt.right::before{transform:none}
+.opt.right{background:#fff}
+.opt.wrong{animation:shake 320ms var(--ease-out)}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.opt.right .n{color:var(--ok);font-weight:700}
+.q.done .ans{animation:rise 360ms var(--ease-out) 120ms both}
+.ans-ok{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.ans-ok path{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.q.got .ans-ok path{animation:draw 420ms var(--ease-out) 180ms forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.q:not(.got) .ans-ok{display:none}
+
 /* modal */
 .modal[hidden]{display:none}
 .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}
@@ -230,6 +280,10 @@ td code{white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none;transition:none}
+  .js .ch-body ol.steps>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);transition:none}
+  .opt::before,.toc-mark{transition:none}
+  .ans-ok path{stroke-dashoffset:0}
   *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important}
   .sidebar{transition:none}
 }
@@ -242,6 +296,12 @@ td code{white-space:nowrap}
   html,body{background:#fff;font-size:10pt;line-height:1.62;scroll-behavior:auto}
   .topbar,.progress,.sidebar,.hero,.ch-pdf,.modal,.fig-ctrl,.ans-toggle,.no-print,.end{display:none !important}
   .layout{display:block;padding:0;max-width:none}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none !important}
+  .js .ch-body ol.steps>li::before{background:var(--accent) !important;color:var(--accent-ink) !important;border-color:var(--accent) !important}
+  .ch-body ol.steps::before,.ch-body ol.steps::after{display:none}
+  .ch-body ol.steps>li{padding-left:9mm}
+  .ch-body ol.steps>li::before{width:6mm;height:6mm;font-size:8.5pt}
+  .opt::before,.toc-mark,.ans-ok{display:none !important}
   .content{max-width:none;padding:0}
   body.pick-mode .chapter:not(.pr){display:none !important}
 
@@ -961,31 +1021,31 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>다트머스 회의</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>이미지넷 대회</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>알파고 대국</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 존 매카시가 다트머스 회의에서 사용했다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 존 매카시가 다트머스 회의에서 사용했다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>정답이 없는 데이터에서 비슷한 고객끼리 묶는 학습 방식은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>지도 학습</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>비지도 학습</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>강화 학습</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>전이 학습</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 군집은 비지도 학습이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 군집은 비지도 학습이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>행동에 대한 보상을 최대화하도록 학습하는 방식은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>지도 학습</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>비지도 학습</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>강화 학습</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>자기지도 학습</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 강화 학습이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 강화 학습이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>학습 데이터에서는 성능이 매우 좋지만 새로운 데이터에서 성능이 떨어지는 현상은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>과소적합</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>과대적합</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>정규화</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>일반화</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 과대적합이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 과대적합이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>2017년 발표되어 현재 대규모 언어 모델의 기반이 된 구조는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>CNN</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>RNN</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>트랜스포머</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>퍼셉트론</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> "Attention Is All You Need" 논문의 트랜스포머다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> "Attention Is All You Need" 논문의 트랜스포머다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1216,37 +1276,37 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>할루시네이션</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>파인튜닝</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>토큰화</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 할루시네이션(환각)이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 할루시네이션(환각)이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>답변을 더 일관되고 예측 가능하게 만들려면 Temperature를 어떻게 조정하는가?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>높인다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>낮춘다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>최대 토큰 수를 늘린다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Top-k를 무한대로</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 낮을수록 무작위성이 줄어든다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 낮을수록 무작위성이 줄어든다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>외부 문서를 검색해 프롬프트에 함께 넣어 답변의 근거로 삼게 하는 기술은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>RLHF</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>RAG</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>GAN</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>파인튜닝</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 검색 증강 생성(RAG)이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 검색 증강 생성(RAG)이다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>잡음을 점차 제거하며 이미지를 생성하는 모델은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>확산 모델</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>RNN</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>의사결정나무</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>LSTM</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> Diffusion 모델이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> Diffusion 모델이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>사람이 평가한 선호도를 바탕으로 LLM의 답변을 조정하는 학습 방법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>비지도 학습</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>RLHF</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>전이 학습</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>자기지도 학습</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> Reinforcement Learning from Human Feedback.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> Reinforcement Learning from Human Feedback.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>LLM이 한 번에 처리할 수 있는 입력과 출력의 최대 길이를 뜻하는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>매개변수</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>컨텍스트 윈도</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Temperature</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>임베딩</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 컨텍스트 윈도다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 컨텍스트 윈도다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1384,25 +1444,25 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>역할</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>제약 조건</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>입력 데이터</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 역할(페르소나) 부여다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 역할(페르소나) 부여다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>지시문과 처리할 자료를 ###나 """로 나누는 이유로 가장 알맞은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>토큰 수를 줄이려고</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>지시와 자료를 혼동하지 않게 하려고</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Temperature를 낮추려고</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>이미지 생성을 위해</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 구분자는 경계를 분명히 한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 구분자는 경계를 분명히 한다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>다음 중 가장 구체적인 지시는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>짧게 요약해 줘</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>잘 정리해 줘</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>핵심 내용을 3개의 글머리표로, 각 20자 이내로 요약해 줘</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>요약 부탁해</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 개수·형식·분량이 정해져 있다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 개수·형식·분량이 정해져 있다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>할루시네이션을 줄이는 프롬프트 지시로 알맞은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>"창의적으로 자유롭게 상상해서 써라"</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>"제공한 자료에 없는 내용은 '확인 불가'라고 답하라"</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>"길게 써라"</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>"Temperature를 높여라"</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 근거 밖 생성을 막는다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 근거 밖 생성을 막는다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1589,37 +1649,37 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>퓨샷</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>CoT</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>ReAct</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> Few-shot이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> Few-shot이다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>"단계별로 생각해 보자"를 덧붙여 중간 추론 과정을 쓰게 하는 기법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>사고의 사슬(CoT)</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>프롬프트 체이닝</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>자기 일관성</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>역할 프롬프트</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> Chain-of-Thought다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> Chain-of-Thought다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>같은 문제를 여러 번 추론하게 하고 가장 많이 나온 답을 고르는 기법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>자기 일관성</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>생각의 나무</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>생성 지식</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>원샷</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> Self-Consistency다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> Self-Consistency다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>추론과 검색 같은 도구 사용을 번갈아 수행하게 하는 기법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>ToT</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ReAct</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Few-shot</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>메타 프롬프트</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> Reason + Act.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> Reason + Act.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>보고서 작업을 '자료 요약 → 목차 작성 → 본문 작성' 순서로 나눠 앞 결과를 다음 프롬프트에 넣는 방식은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>프롬프트 체이닝</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>제로샷</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>네거티브 프롬프트</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>자기 일관성</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 프롬프트 체이닝이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 프롬프트 체이닝이다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>AI에게 '필요한 정보를 먼저 나에게 질문하라'고 지시하는 기법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>역질문(Flipped Interaction)</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>CoT</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>퓨샷</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>RAG</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 역질문 패턴이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 역질문 패턴이다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1851,37 +1911,37 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>XAI</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>GAN</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>RLHF</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 설명 가능한 AI다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 설명 가능한 AI다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>생성형 AI 업무 활용 시 가장 먼저 지켜야 할 보안 수칙은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>답변을 길게 받는다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>고객 개인정보·사내 기밀을 입력하지 않는다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Temperature를 높인다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>여러 서비스를 동시에 쓴다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 입력 내용이 유출되거나 학습에 쓰일 수 있다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 입력 내용이 유출되거나 학습에 쓰일 수 있다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>웹 페이지 안에 숨겨 둔 문장으로 AI가 사용자의 원래 지시를 무시하게 만드는 공격은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>할루시네이션</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>프롬프트 인젝션</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>과대적합</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>퓨샷</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 프롬프트 인젝션이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 프롬프트 인젝션이다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>우리나라 국가 인공지능 윤리기준의 3대 기본원칙이 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>인간 존엄성</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>사회의 공공선</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>기술의 합목적성</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>기술의 경제성</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 경제성은 포함되지 않는다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 경제성은 포함되지 않는다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>EU AI Act의 위험 분류에서 가장 강한 단계는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>최소 위험</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>제한적 위험</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>고위험</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>금지(수용 불가 위험)</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 사회적 점수화 등은 금지된다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 사회적 점수화 등은 금지된다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>현재 우리나라 저작권법에 대한 설명으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>AI가 만든 결과물은 모두 AI 회사의 저작물이다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>사람의 창작적 기여가 있는 부분이 보호될 수 있다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>생성형 AI 결과물은 언제나 자유롭게 상업적으로 써도 된다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>기존 작품과 비슷해도 AI가 만들었으면 침해가 아니다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 저작물은 인간의 사상·감정의 창작적 표현이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 저작물은 인간의 사상·감정의 창작적 표현이다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1900,49 +1960,49 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>딥블루</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>왓슨</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>엘리자</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> IBM 딥블루다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> IBM 딥블루다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>LLM이 글을 생성하는 기본 원리는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>미리 저장한 답변을 검색한다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>앞 내용을 바탕으로 다음 토큰을 확률적으로 예측한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>규칙을 사람이 모두 입력한다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>이미지를 분류한다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 다음 토큰 예측이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 다음 토큰 예측이다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>이미지와 텍스트를 함께 입력받아 이해하는 모델의 특성은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>멀티모달</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>온디바이스</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>퓨샷</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>과소적합</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 멀티모달이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 멀티모달이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>프롬프트 구성 요소 중 '표로, 열은 이름 | 장점 | 단점'에 해당하는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>역할</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>맥락</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>출력 형식</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>예시</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 출력 형식이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 출력 형식이다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>새 상품 홍보 문구를 다양하게 받고 싶을 때 알맞은 설정은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Temperature를 높인다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Temperature를 0으로</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>최대 토큰을 1로</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>시스템 프롬프트 삭제</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 다양성이 커진다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 다양성이 커진다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>여러 해결 경로를 가지처럼 탐색하고 평가해 최선의 경로를 고르는 기법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>ToT (생각의 나무)</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>CoT</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>제로샷</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>역할 프롬프트</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> Tree of Thoughts다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> Tree of Thoughts다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>AI가 쓴 보고서에 인용된 통계를 사용하기 전에 해야 할 일은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>그대로 사용한다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>원본 출처로 사실을 확인한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>숫자를 반올림한다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>다른 AI에게 같은 질문을 하지 않는다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 할루시네이션 가능성이 있다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 할루시네이션 가능성이 있다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>사내 규정 문서를 검색해 답하는 챗봇을 만들 때 가장 알맞은 기술은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>GAN</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>RAG</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>확산 모델</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>강화 학습</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 사내 문서를 근거로 답하게 한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 사내 문서를 근거로 답하게 한다.</p></div></li>
 </ol>
 
 <h3 id="s32">실습형 연습</h3>
@@ -2027,6 +2087,25 @@ button.mf{cursor:pointer}
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
   var body = document.body;
 
+
+  /* ---- motion: 단원 제목 밑줄 긋기, 순서 목록을 단계 경로로, 목차 위치 표시 ---- */
+  var seen = function(els, cls, th){
+    if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add(cls); }); return; }
+    var o = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add(cls); o.unobserve(e.target); } }); }, {threshold: th || .2, rootMargin:'0px 0px -10% 0px'});
+    els.forEach(function(e){ o.observe(e); });
+  };
+  var steps = $$('.ch-body > ol:not(.quiz), .ch-body > .keep + ol:not(.quiz)').filter(function(o){ return o.children.length >= 3; });
+  steps.forEach(function(o){ o.classList.add('steps'); Array.prototype.forEach.call(o.children, function(li, i){ li.style.setProperty('--i', i); }); });
+  seen(steps, 'on', .3);
+  seen($$('.ch-head'), 'on', .6);
+  var mark = document.createElement('span'); mark.className = 'toc-mark'; mark.setAttribute('aria-hidden', 'true');
+  var tocBox = $('.toc'); if (tocBox) tocBox.appendChild(mark);
+  window.__tocMark = function(a){
+    if (!a || !tocBox) { mark.style.opacity = 0; return; }
+    var r = a.getBoundingClientRect(), br = tocBox.getBoundingClientRect();
+    mark.style.opacity = 1;
+    mark.style.transform = 'translateY(' + (r.top - br.top) + 'px) scaleY(' + r.height + ')';
+  };
   /* ---- progress bar + toc spy ---- */
   var bar = $('.progress i');
   var chs = $$('.chapter');
@@ -2051,6 +2130,7 @@ button.mf{cursor:pointer}
       curSub = s;
       if (s && tocSub[s.id] && c && c.contains(s)) tocSub[s.id].classList.add('on');
     }
+    if (window.__tocMark) window.__tocMark((s && tocSub[s.id] && c && c.contains(s)) ? tocSub[s.id] : (c ? tocCh[c.id] : null));
   }
   addEventListener('scroll', function(){ if (!ticking){ ticking = true; requestAnimationFrame(spy); } }, {passive:true});
   spy();
@@ -2071,6 +2151,7 @@ button.mf{cursor:pointer}
     q.classList.add('done');
     $$('.opt', q).forEach(function(o){ if (+o.dataset.i === ans) o.classList.add('right'); });
     if (pick !== ans) b.classList.add('wrong');
+    q.classList.add(pick === ans ? 'got' : 'miss');
   });
   $$('.q').forEach(function(q){
     var t = document.createElement('button'); t.type = 'button'; t.className = 'ans-toggle'; t.textContent = '정답만 보기';
@@ -2109,7 +2190,6 @@ button.mf{cursor:pointer}
     body.classList.toggle('pick-mode', !all);
     body.classList.toggle('no-ans', !withAns);
     fillCover(ids);
-    revs.forEach(function(el){ el.classList.add('in'); });
     var t = document.title;
     if (!all && ids.length === 1) document.title = t.replace(' 교본', '') + ' - ' + $('#' + ids[0]).dataset.title;
     modal.hidden = true;
@@ -2127,7 +2207,6 @@ button.mf{cursor:pointer}
     body.classList.remove('pick-mode', 'no-ans'); chs.forEach(function(c){ c.classList.remove('pr'); });
     fillCover(null);
   });
-  addEventListener('beforeprint', function(){ revs.forEach(function(el){ el.classList.add('in'); }); });
   /* 브라우저 메뉴(Ctrl+P)로 바로 인쇄해도 표지 목록이 채워지도록 */
   fillCover(null);
 

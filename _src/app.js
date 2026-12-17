@@ -3,6 +3,25 @@
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
   var body = document.body;
 
+
+  /* ---- motion: 단원 제목 밑줄 긋기, 순서 목록을 단계 경로로, 목차 위치 표시 ---- */
+  var seen = function(els, cls, th){
+    if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add(cls); }); return; }
+    var o = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add(cls); o.unobserve(e.target); } }); }, {threshold: th || .2, rootMargin:'0px 0px -10% 0px'});
+    els.forEach(function(e){ o.observe(e); });
+  };
+  var steps = $$('.ch-body > ol:not(.quiz), .ch-body > .keep + ol:not(.quiz)').filter(function(o){ return o.children.length >= 3; });
+  steps.forEach(function(o){ o.classList.add('steps'); Array.prototype.forEach.call(o.children, function(li, i){ li.style.setProperty('--i', i); }); });
+  seen(steps, 'on', .3);
+  seen($$('.ch-head'), 'on', .6);
+  var mark = document.createElement('span'); mark.className = 'toc-mark'; mark.setAttribute('aria-hidden', 'true');
+  var tocBox = $('.toc'); if (tocBox) tocBox.appendChild(mark);
+  window.__tocMark = function(a){
+    if (!a || !tocBox) { mark.style.opacity = 0; return; }
+    var r = a.getBoundingClientRect(), br = tocBox.getBoundingClientRect();
+    mark.style.opacity = 1;
+    mark.style.transform = 'translateY(' + (r.top - br.top) + 'px) scaleY(' + r.height + ')';
+  };
   /* ---- progress bar + toc spy ---- */
   var bar = $('.progress i');
   var chs = $$('.chapter');
@@ -27,6 +46,7 @@
       curSub = s;
       if (s && tocSub[s.id] && c && c.contains(s)) tocSub[s.id].classList.add('on');
     }
+    if (window.__tocMark) window.__tocMark((s && tocSub[s.id] && c && c.contains(s)) ? tocSub[s.id] : (c ? tocCh[c.id] : null));
   }
   addEventListener('scroll', function(){ if (!ticking){ ticking = true; requestAnimationFrame(spy); } }, {passive:true});
   spy();
@@ -47,6 +67,7 @@
     q.classList.add('done');
     $$('.opt', q).forEach(function(o){ if (+o.dataset.i === ans) o.classList.add('right'); });
     if (pick !== ans) b.classList.add('wrong');
+    q.classList.add(pick === ans ? 'got' : 'miss');
   });
   $$('.q').forEach(function(q){
     var t = document.createElement('button'); t.type = 'button'; t.className = 'ans-toggle'; t.textContent = '정답만 보기';
@@ -85,7 +106,6 @@
     body.classList.toggle('pick-mode', !all);
     body.classList.toggle('no-ans', !withAns);
     fillCover(ids);
-    revs.forEach(function(el){ el.classList.add('in'); });
     var t = document.title;
     if (!all && ids.length === 1) document.title = t.replace(' 교본', '') + ' - ' + $('#' + ids[0]).dataset.title;
     modal.hidden = true;
@@ -103,7 +123,6 @@
     body.classList.remove('pick-mode', 'no-ans'); chs.forEach(function(c){ c.classList.remove('pr'); });
     fillCover(null);
   });
-  addEventListener('beforeprint', function(){ revs.forEach(function(el){ el.classList.add('in'); }); });
   /* 브라우저 메뉴(Ctrl+P)로 바로 인쇄해도 표지 목록이 채워지도록 */
   fillCover(null);
 

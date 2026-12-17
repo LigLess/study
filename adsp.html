@@ -85,7 +85,10 @@ html{scrollbar-color:var(--line) transparent}
 
 /* chapter */
 .chapter{padding-top:96px}
-.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:2px solid var(--text);position:relative}
+.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:1px solid var(--line);position:relative}
+.ch-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--text);transform-origin:0 50%}
+.js .ch-head::after{transform:scaleX(0);transition:transform 900ms var(--ease-io)}
+.js .ch-head.on::after{transform:none}
 .ch-head h2{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.025em;font-weight:800}
 .ch-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:14px;font-size:15px;color:var(--text-2)}
 .ch-meta .ch-n{font-variant-numeric:tabular-nums}
@@ -169,6 +172,53 @@ td code{white-space:nowrap}
 
 .end{margin-top:120px;padding-top:28px;border-top:1px solid var(--line);color:var(--text-2);font-size:15px}
 
+
+/* ===== motion ===== */
+/* 첫 화면: 제목 → 설명 → 버튼 순서로, 오른쪽 그림은 살짝 늦게 */
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(28px)}}
+.js .hero-text>*{animation:rise 640ms var(--ease-out) both}
+.js .hero-text>:nth-child(2){animation-delay:80ms}
+.js .hero-text>:nth-child(3){animation-delay:150ms}
+.js .hero-text>:nth-child(4){animation-delay:220ms}
+.js .hero-fig{animation:slideIn 800ms var(--ease-out) 200ms both}
+
+/* 순서 목록 → 단계 경로: 선이 위에서 아래로 그어지고 번호가 차례로 채워짐 */
+.ch-body ol.steps{list-style:none;padding-left:0;counter-reset:st;position:relative}
+.ch-body ol.steps::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.ch-body ol.steps::after{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--accent);transform-origin:50% 0}
+.ch-body ol.steps>li{counter-increment:st;position:relative;padding-left:44px;margin:0 0 12px;min-height:28px}
+.ch-body ol.steps>li::before{content:counter(st);position:absolute;left:0;top:.1em;width:28px;height:28px;border-radius:50%;box-sizing:border-box;
+  display:grid;place-items:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;
+  background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent);z-index:1}
+.js .ch-body ol.steps::after{transform:scaleY(0);transition:transform 1100ms var(--ease-io)}
+.js .ch-body ol.steps.on::after{transform:none}
+.js .ch-body ol.steps>li::before{background:var(--bg);color:var(--text-2);border-color:var(--line);
+  transition:background-color 260ms var(--ease-out),color 260ms var(--ease-out),border-color 260ms var(--ease-out);
+  transition-delay:calc(var(--i) * 140ms + 120ms)}
+.js .ch-body ol.steps.on>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* 목차: 지금 읽는 위치를 따라 움직이는 막대 */
+.toc{position:relative}
+.toc-mark{position:absolute;left:0;top:0;width:2px;height:1px;background:var(--accent);transform-origin:0 0;opacity:0;pointer-events:none;
+  transition:transform 320ms var(--ease-io),opacity 200ms var(--ease-out)}
+
+/* 문제: 정답은 왼쪽부터 채워지고 체크가 그려짐, 오답은 짧게 흔들림, 해설은 아래에서 올라옴 */
+.opt{position:relative;overflow:hidden}
+.opt>span{position:relative}
+.opt::before{content:"";position:absolute;inset:0;background:var(--ok-bg);transform:scaleX(0);transform-origin:0 50%;transition:transform 420ms var(--ease-out)}
+.opt.right::before{transform:none}
+.opt.right{background:#fff}
+.opt.wrong{animation:shake 320ms var(--ease-out)}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.opt.right .n{color:var(--ok);font-weight:700}
+.q.done .ans{animation:rise 360ms var(--ease-out) 120ms both}
+.ans-ok{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.ans-ok path{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.q.got .ans-ok path{animation:draw 420ms var(--ease-out) 180ms forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.q:not(.got) .ans-ok{display:none}
+
 /* modal */
 .modal[hidden]{display:none}
 .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}
@@ -230,6 +280,10 @@ td code{white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none;transition:none}
+  .js .ch-body ol.steps>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);transition:none}
+  .opt::before,.toc-mark{transition:none}
+  .ans-ok path{stroke-dashoffset:0}
   *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important}
   .sidebar{transition:none}
 }
@@ -242,6 +296,12 @@ td code{white-space:nowrap}
   html,body{background:#fff;font-size:10pt;line-height:1.62;scroll-behavior:auto}
   .topbar,.progress,.sidebar,.hero,.ch-pdf,.modal,.fig-ctrl,.ans-toggle,.no-print,.end{display:none !important}
   .layout{display:block;padding:0;max-width:none}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none !important}
+  .js .ch-body ol.steps>li::before{background:var(--accent) !important;color:var(--accent-ink) !important;border-color:var(--accent) !important}
+  .ch-body ol.steps::before,.ch-body ol.steps::after{display:none}
+  .ch-body ol.steps>li{padding-left:9mm}
+  .ch-body ol.steps>li::before{width:6mm;height:6mm;font-size:8.5pt}
+  .opt::before,.toc-mark,.ans-ok{display:none !important}
   .content{max-width:none;padding:0}
   body.pick-mode .chapter:not(.pr){display:none !important}
 
@@ -1130,37 +1190,37 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>A마트의 볼펜이 B마트보다 싸다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>볼펜은 A마트에서 사야겠다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>A마트의 다른 상품도 B마트보다 쌀 것이다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 두 데이터를 비교해 의미를 도출한 것이 정보다. ①은 데이터, ③은 지식, ④는 지혜.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 두 데이터를 비교해 의미를 도출한 것이 정보다. ①은 데이터, ③은 지식, ④는 지혜.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>암묵지와 형식지의 상호작용 중 '형식지를 다른 형식지와 결합하여 새로운 형식지를 만드는 것'은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>공통화</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>표출화</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>연결화</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>내면화</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 형식지 → 형식지는 연결화(Combination)다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 형식지 → 형식지는 연결화(Combination)다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>데이터베이스의 특징으로 옳지 않은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>동일한 내용의 데이터가 중복되지 않는다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>여러 사용자가 공동으로 이용한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>한번 저장된 데이터는 변하지 않는다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>컴퓨터가 접근 가능한 저장 매체에 저장된다</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 데이터베이스는 삽입·삭제·갱신으로 항상 변화하는 데이터(Changeable)다. 변하지 않는 것은 데이터 웨어하우스의 비휘발성이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 데이터베이스는 삽입·삭제·갱신으로 항상 변화하는 데이터(Changeable)다. 변하지 않는 것은 데이터 웨어하우스의 비휘발성이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>데이터 웨어하우스의 특징이 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>주제 지향성</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>통합성</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>휘발성</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>시계열성</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> DW는 비휘발성이다. 적재된 데이터는 읽기 전용으로 유지된다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> DW는 비휘발성이다. 적재된 데이터는 읽기 전용으로 유지된다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>다음 중 반정형 데이터에 해당하는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>관계형 DB의 테이블</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>JSON 형식의 API 응답</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>녹음 파일</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>스캔한 계약서 이미지</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> JSON·XML·HTML·로그처럼 구조 정보(키, 태그)가 값과 함께 들어 있는 것이 반정형이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> JSON·XML·HTML·로그처럼 구조 정보(키, 태그)가 값과 함께 들어 있는 것이 반정형이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>고객과의 관계를 관리해 고객 확보와 유지, 수익성 향상을 목표로 하는 시스템은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>SCM</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ERP</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>CRM</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>KMS</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> CRM(Customer Relationship Management)이다. SCM은 공급망, ERP는 전사 자원, KMS는 지식관리.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> CRM(Customer Relationship Management)이다. SCM은 공급망, ERP는 전사 자원, KMS는 지식관리.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1466,37 +1526,37 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>표본조사에서 전수조사로</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>양보다 질을 중시</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>인과관계에서 상관관계로</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 빅데이터는 질보다 <strong>양</strong>을 중시한다. 데이터가 많아지면 일부 오류의 영향이 줄어든다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 빅데이터는 질보다 <strong>양</strong>을 중시한다. 데이터가 많아지면 일부 오류의 영향이 줄어든다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>"TV 프로그램 편성으로 최대 시청률을 얻으려면 어떤 프로그램을 어떤 시간대에 방송해야 하는가?"에 적합한 빅데이터 활용 기법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>연관 규칙 학습</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>유전 알고리즘</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>감정 분석</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>소셜 네트워크 분석</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 최적화 문제는 유전 알고리즘이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 최적화 문제는 유전 알고리즘이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>빅데이터 시대의 위기 요인과 통제 방안의 연결이 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>사생활 침해 – 결과 기반 책임 원칙 고수</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>책임 원칙 훼손 – 동의제에서 책임제로 전환</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>데이터 오용 – 알고리즘 접근 허용</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>데이터 오용 – 개인정보 제공자 동의제 강화</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 사생활 침해 → 사용자 책임제, 책임 원칙 훼손 → 결과 기반 책임, 데이터 오용 → 알고리즘 접근 허용(알고리즈미스트).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 사생활 침해 → 사용자 책임제, 책임 원칙 훼손 → 결과 기반 책임, 데이터 오용 → 알고리즘 접근 허용(알고리즈미스트).</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>개인정보 비식별화 기법 중 "홍길동, 35세"를 "홍길동, 30~40세"로 바꾸는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>가명처리</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>총계처리</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>범주화</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>데이터 마스킹</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 값을 구간으로 바꾸는 것은 범주화다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 값을 구간으로 바꾸는 것은 범주화다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>빅데이터의 가치 산정이 어려운 이유가 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>데이터의 재사용과 재조합이 일반화되었다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>기존에 없던 새로운 가치를 창출한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>분석 기술이 발전하면 가치 없던 데이터도 가치가 생긴다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>데이터 저장 비용이 계속 높아지고 있다</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 저장 비용은 오히려 크게 낮아졌다. 이는 빅데이터 출현 배경이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 저장 비용은 오히려 크게 낮아졌다. 이는 빅데이터 출현 배경이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>구글의 Ngram Viewer처럼 빅데이터가 산업 발전에 미치는 영향을 표현한 비유는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>석탄과 철</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>원유</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>렌즈</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>플랫폼</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 현미경이 생물학을 발전시킨 것처럼 데이터가 렌즈 역할을 한다는 비유다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 현미경이 생물학을 발전시킨 것처럼 데이터가 렌즈 역할을 한다는 비유다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1686,31 +1746,31 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>스토리텔링</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>분석 기술에 대한 숙련</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>다분야 간 협력</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 분석 기술 숙련과 이론적 지식은 하드 스킬이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 분석 기술 숙련과 이론적 지식은 하드 스킬이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>데이터 사이언스에 대한 설명으로 옳지 않은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>정형뿐 아니라 비정형 데이터도 다룬다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>통계학보다 좁은 개념으로, 정형 데이터 분석에 집중한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>분석 결과를 효과적으로 전달하는 과정까지 포함한다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Analytics, IT, 비즈니스 분석이 구성 요소다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 데이터 사이언스는 통계학보다 넓은 개념이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 데이터 사이언스는 통계학보다 넓은 개념이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>사물인터넷처럼 복잡한 연결을 효과적·효율적으로 관리해 주는 것이 가치가 되는 패러다임 단계는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>디지털화</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>연결</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>에이전시</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>컨버전스</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 디지털화 → 연결 → 에이전시 순으로 변화했다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 디지털화 → 연결 → 에이전시 순으로 변화했다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>일차적 분석에 대한 설명으로 가장 적절한 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>비즈니스 핵심 가치와 경쟁 환경을 고려한 전략적 분석이다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>해당 부서나 업무 영역의 효율 개선에 초점을 둔 분석이다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>새로운 사업 기회를 발굴하는 분석이다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>반드시 비정형 데이터를 사용한다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 일차적 분석은 부서 단위 업무 개선(비용 절감, 효율)에 머문다. 전략적 가치 기반 분석으로 나아가야 한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 일차적 분석은 부서 단위 업무 개선(비용 절감, 효율)에 머문다. 전략적 가치 기반 분석으로 나아가야 한다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>가트너가 제시한 데이터 사이언티스트의 요구 역량이 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>데이터 관리</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>분석 모델링</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>비즈니스 분석</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>하드웨어 설계</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 가트너는 데이터 관리, 분석 모델링, 비즈니스 분석, 소프트 스킬을 꼽았다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 가트너는 데이터 관리, 분석 모델링, 비즈니스 분석, 소프트 스킬을 꼽았다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2185,49 +2245,49 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>솔루션</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>통찰</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>발견</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 대상 Known + 방법 Unknown = 솔루션.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 대상 Known + 방법 Unknown = 솔루션.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>CRISP-DM의 데이터 준비 단계에 해당하는 태스크는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>데이터 품질 확인</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>데이터 정제</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>모델 테스트 계획 설계</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>모니터링 계획 수립</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 데이터 품질 확인은 데이터 이해, 모델 테스트 계획 설계는 모델링, 모니터링 계획은 전개 단계다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 데이터 품질 확인은 데이터 이해, 모델 테스트 계획 설계는 모델링, 모니터링 계획은 전개 단계다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>빅데이터 분석 방법론에서 프로젝트 위험 대응 방법이 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>회피</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>전이</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>완화</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>확대</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 위험 대응은 회피(Avoid), 전이(Transfer), 완화(Mitigate), 수용(Accept)이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 위험 대응은 회피(Avoid), 전이(Transfer), 완화(Mitigate), 수용(Accept)이다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>하향식 접근법의 단계를 순서대로 나열한 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>문제 탐색 → 문제 정의 → 해결방안 탐색 → 타당성 검토</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>문제 정의 → 문제 탐색 → 타당성 검토 → 해결방안 탐색</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>문제 탐색 → 해결방안 탐색 → 문제 정의 → 타당성 검토</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>타당성 검토 → 문제 탐색 → 문제 정의 → 해결방안 탐색</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 탐색 → 정의 → 해결방안 → 타당성.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 탐색 → 정의 → 해결방안 → 타당성.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>분석 역량은 확보되어 있지 않고 기존 시스템을 활용하는 경우의 해결 방안은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>기존 시스템 개선 활용</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>교육 및 채용을 통한 역량 확보</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>시스템 고도화</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>전문 업체 Sourcing</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 기존 시스템 + 역량 미확보 = 교육 및 채용을 통한 역량 확보.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 기존 시스템 + 역량 미확보 = 교육 및 채용을 통한 역량 확보.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>상향식 접근법에 대한 설명으로 옳지 않은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>디자인 사고의 발산 단계에 해당한다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>주로 비지도 학습 방법을 사용한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>문제가 명확하게 정의된 경우에 적합하다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>프로토타이핑으로 시행착오를 거치며 문제를 해결한다</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 문제가 명확할 때는 하향식이 적합하다. 상향식은 문제 정의가 어려울 때 쓴다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 문제가 명확할 때는 하향식이 적합하다. 상향식은 문제 정의가 어려울 때 쓴다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>KDD 분석 방법론의 단계로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>데이터셋 선택 → 데이터 변환 → 데이터 전처리 → 데이터 마이닝 → 해석과 평가</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>데이터셋 선택 → 데이터 전처리 → 데이터 변환 → 데이터 마이닝 → 해석과 평가</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>데이터 전처리 → 데이터셋 선택 → 데이터 변환 → 데이터 마이닝 → 해석과 평가</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>데이터셋 선택 → 데이터 마이닝 → 데이터 전처리 → 데이터 변환 → 해석과 평가</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 선택 → 전처리(이상치·결측치) → 변환(변수 선택·차원 축소) → 마이닝 → 해석·평가.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 선택 → 전처리(이상치·결측치) → 변환(변수 선택·차원 축소) → 마이닝 → 해석·평가.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>분석 프로젝트의 주요 관리 영역 중, 모델의 정확도와 해석 가능성 사이의 트레이드오프와 관련된 영역은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Data Size</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Speed</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Analytic Complexity</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Data Complexity</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 분석 모델이 정교해질수록 해석이 어려워지는 문제는 Analytic Complexity 영역이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 분석 모델이 정교해질수록 해석이 어려워지는 문제는 Analytic Complexity 영역이다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2599,49 +2659,49 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Variety</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Velocity</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Value</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 3V(Volume, Variety, Velocity)는 투자 비용(난이도), Value는 비즈니스 효과(시급성)다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 3V(Volume, Variety, Velocity)는 투자 비용(난이도), Value는 비즈니스 효과(시급성)다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>포트폴리오 사분면 분석에서 난이도를 우선순위 기준으로 할 때 과제 수행 순서는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>3 → 4 → 2</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>3 → 1 → 2</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>1 → 2 → 3</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>4 → 3 → 1</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 시급성 기준은 3 → 4 → 2, 난이도 기준은 3 → 1 → 2.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 시급성 기준은 3 → 4 → 2, 난이도 기준은 3 → 1 → 2.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>분석 거버넌스 체계의 구성 요소가 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Organization</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Process</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Marketing</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Human Resource</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> Organization, Process, System, Data, Human Resource 5가지다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> Organization, Process, System, Data, Human Resource 5가지다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>분석 준비도는 높지만 분석 성숙도가 낮은 기업의 유형은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>준비형</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>정착형</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>도입형</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>확산형</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 준비도 높고 성숙도 낮음 = 도입형. 바로 도입할 수 있는 상태다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 준비도 높고 성숙도 낮음 = 도입형. 바로 도입할 수 있는 상태다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>분석 전담 인력을 현업 부서에 배치해 분석 결과를 신속하게 실무에 적용할 수 있는 조직 구조는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>집중 구조</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>기능 구조</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>분산 구조</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>매트릭스 구조</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 분산 구조는 전사 우선순위 수행과 신속한 실무 적용, 베스트 프랙티스 공유가 장점이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 분산 구조는 전사 우선순위 수행과 신속한 실무 적용, 베스트 프랙티스 공유가 장점이다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>데이터 거버넌스 체계 중 데이터 표준화 활동에 해당하지 않는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>데이터 표준 용어 설정</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>명명 규칙 수립</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>메타 데이터 구축</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>데이터 생명주기 관리 방안 수립</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 생명주기 관리 방안은 데이터 관리 체계에 해당한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 생명주기 관리 방안은 데이터 관리 체계에 해당한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>분석 성숙도 모델에서 '분석 결과를 실제 업무에 적용하는' 단계는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>도입</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>활용</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>확산</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>최적화</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 도입(환경 구축) → 활용(업무 적용) → 확산(전사 공유) → 최적화(혁신·성과 기여).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 도입(환경 구축) → 활용(업무 적용) → 확산(전사 공유) → 최적화(혁신·성과 기여).</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>분석 마스터 플랜에서 적용 범위·방식을 정할 때 고려하는 요소가 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>업무 내재화 적용 수준</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>분석 데이터 적용 수준</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>기술 적용 수준</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>실행 용이성</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 실행 용이성은 우선순위 평가 요소다(전략적 중요도, 비즈니스 성과·ROI, 실행 용이성).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 실행 용이성은 우선순위 평가 요소다(전략적 중요도, 비즈니스 성과·ROI, 실행 용이성).</p></div></li>
 </ol>
   </div>
 </section>
@@ -3044,43 +3104,43 @@ x[-c(2, 4)]
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>1 5 9</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>1 3 5</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>5 7 9</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 음수 인덱스는 해당 위치를 제외한다. 2번째(3)와 4번째(7)를 빼면 1 5 9.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 음수 인덱스는 해당 위치를 제외한다. 2번째(3)와 4번째(7)를 빼면 1 5 9.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p><code>matrix(1:6, nrow = 3)</code>의 2행 2열 값은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>2</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>4</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>5</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>6</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 열 우선으로 채우면 1열 1,2,3 / 2열 4,5,6. 2행 2열은 5.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 열 우선으로 채우면 1열 1,2,3 / 2열 4,5,6. 2행 2열은 5.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>결측치 대치 방법 중 '대치 → 분석 → 결합'의 3단계로 이루어진 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>완전 분석법</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>평균 대치법</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>단순 확률 대치법</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>다중 대치법</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 다중 대치법은 여러 번 대치한 결과를 분석하고 결합한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 다중 대치법은 여러 번 대치한 결과를 분석하고 결합한다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>Q1 = 30, Q3 = 50일 때 사분위수 기준으로 이상치인 값은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>2</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>45</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>78</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>85</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> IQR = 50 − 30 = 20. 하한 = 30 − 1.5 × 20 = 0, 상한 = 50 + 1.5 × 20 = 80. 80보다 큰 85만 이상치다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> IQR = 50 − 30 = 20. 하한 = 30 − 1.5 × 20 = 0, 상한 = 50 + 1.5 × 20 = 80. 80보다 큰 85만 이상치다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>요약 변수와 파생 변수에 대한 설명으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>요약 변수는 주관적이므로 논리적 타당성이 필요하다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>파생 변수는 재활용성이 높다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>기간별 구매 금액은 요약 변수다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>근무 시간 구매 지수는 요약 변수다</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 요약 변수는 종합 정보(기간별 구매 금액·횟수)로 재활용성이 높다. 근무 시간 구매 지수는 파생 변수이며, 파생 변수는 주관적이라 타당성이 필요하다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 요약 변수는 종합 정보(기간별 구매 금액·횟수)로 재활용성이 높다. 근무 시간 구매 지수는 파생 변수이며, 파생 변수는 주관적이라 타당성이 필요하다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>행렬 m의 각 열의 평균을 구하는 코드는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>apply(m, 1, mean)</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>apply(m, 2, mean)</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>lapply(m, mean)</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>tapply(m, 2, mean)</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> apply의 MARGIN은 1이 행, 2가 열이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> apply의 MARGIN은 1이 행, 2가 열이다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>투키가 제시한 탐색적 데이터 분석(EDA)의 4가지 주제가 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>저항성</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>잔차 해석</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>자료 재표현</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>정규성</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 저항성, 잔차 해석, 자료 재표현, 현시성이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 저항성, 잔차 해석, 자료 재표현, 현시성이다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -3563,55 +3623,55 @@ shapiro.test(x)                       # 정규성 검정
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>계통 추출</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>집락 추출</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>층화 추출</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 층화 추출은 층 내부 동질·층 간 이질. 집락 추출은 군집을 골라 군집 전체를 조사한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 층화 추출은 층 내부 동질·층 간 이질. 집락 추출은 군집을 골라 군집 전체를 조사한다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>온도(℃)는 어떤 척도에 해당하는가?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>명목 척도</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>서열 척도</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>등간 척도</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>비율 척도</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 섭씨 0도는 '온도가 없음'이 아니므로 절대 0점이 없는 등간 척도다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 섭씨 0도는 '온도가 없음'이 아니므로 절대 0점이 없는 등간 척도다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>오른쪽으로 꼬리가 긴 분포에서 대푯값의 크기 순서로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>평균 &lt; 중앙값 &lt; 최빈값</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>최빈값 &lt; 중앙값 &lt; 평균</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>중앙값 &lt; 평균 &lt; 최빈값</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>평균 = 중앙값 = 최빈값</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 평균은 꼬리 쪽으로 끌려가므로 가장 크다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 평균은 꼬리 쪽으로 끌려가므로 가장 크다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>귀무가설이 거짓인데 귀무가설을 채택하는 오류는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>1종 오류</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>2종 오류</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>표본 오차</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>검정력</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 2종 오류(β). 1종 오류는 참인 귀무가설을 기각하는 것.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 2종 오류(β). 1종 오류는 참인 귀무가설을 기각하는 것.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>이항분포 B(100, 0.2)의 평균과 분산은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>평균 20, 분산 16</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>평균 20, 분산 4</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>평균 80, 분산 16</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>평균 20, 분산 20</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 평균 np = 20, 분산 np(1−p) = 100 × 0.2 × 0.8 = 16.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 평균 np = 20, 분산 np(1−p) = 100 × 0.2 × 0.8 = 16.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>다이어트 프로그램 참가자 20명의 참가 전후 몸무게를 비교하려 한다. 정규성을 만족하지 않을 때 적합한 검정은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>독립표본 t검정</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>만-위트니 U 검정</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>윌콕슨 부호순위 검정</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>크루스칼-왈리스 검정</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 같은 대상의 전후 비교는 대응표본. 대응표본 t검정의 비모수 버전은 윌콕슨 부호순위 검정이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 같은 대상의 전후 비교는 대응표본. 대응표본 t검정의 비모수 버전은 윌콕슨 부호순위 검정이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>두 사건 A, B가 독립이고 P(A) = 0.4, P(B) = 0.5일 때 P(A ∪ B)는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>0.2</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>0.7</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>0.8</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>0.9</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> P(A ∩ B) = 0.4 × 0.5 = 0.2. P(A ∪ B) = 0.4 + 0.5 − 0.2 = 0.7.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> P(A ∩ B) = 0.4 × 0.5 = 0.2. P(A ∪ B) = 0.4 + 0.5 − 0.2 = 0.7.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>좋은 추정량의 조건 중 '추정량의 기댓값이 모수와 같다'는 성질은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>불편성</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>효율성</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>일치성</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>충족성</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 불편성(Unbiasedness). 효율성은 분산이 작은 것, 일치성은 표본이 커질수록 모수에 수렴하는 것.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 불편성(Unbiasedness). 효율성은 분산이 작은 것, 일치성은 표본이 커질수록 모수에 수렴하는 것.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>확률변수 X의 평균이 10, 분산이 4일 때, Y = 3X + 2의 분산은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>12</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>14</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>36</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>38</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> V(aX + b) = a²V(X) = 9 × 4 = 36. 상수 b는 분산에 영향이 없다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> V(aX + b) = a²V(X) = 9 × 4 = 36. 상수 b는 분산에 영향이 없다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -3952,19 +4012,19 @@ Cumulative Proportion  0.6200604 0.8675017 0.9566425 1.00000000
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>등분산성</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>다중공선성</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>잔차의 정규성</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 다중공선성은 피해야 할 문제다. 가정은 선형성, 독립성, 등분산성, 비상관성, 정상성(정규성).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 다중공선성은 피해야 할 문제다. 가정은 선형성, 독립성, 등분산성, 비상관성, 정상성(정규성).</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>회귀분석 결과 R² = 0.64일 때, 단순선형회귀에서 두 변수의 상관계수 절댓값은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>0.4</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>0.64</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>0.8</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>0.32</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 단순선형회귀에서 R² = r², r = √0.64 = 0.8.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 단순선형회귀에서 R² = r², r = √0.64 = 0.8.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>회귀계수 일부를 정확히 0으로 만들어 변수 선택 효과가 있는 정규화 회귀는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>릿지 회귀</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>라쏘 회귀</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>단순선형회귀</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>다항 회귀</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 라쏘(L1)는 계수를 0으로 만든다. 릿지(L2)는 0에 가깝게만 줄인다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 라쏘(L1)는 계수를 0으로 만든다. 릿지(L2)는 0에 가깝게만 줄인다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>주성분 분석 결과가 다음과 같을 때, 누적 기여율 80% 기준으로 선택할 주성분 개수는?</p>
 <pre><code class="language-text">                       Comp.1 Comp.2 Comp.3 Comp.4
 Proportion of Variance  0.52   0.21   0.15   0.12
@@ -3973,31 +4033,31 @@ Proportion of Variance  0.52   0.21   0.15   0.12
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>2개</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>3개</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>4개</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 누적: 0.52 → 0.73 → 0.88. 80%를 처음 넘는 것은 Comp.3까지, 3개.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 누적: 0.52 → 0.73 → 0.88. 80%를 처음 넘는 것은 Comp.3까지, 3개.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>ACF는 지수적으로 감소하고 PACF는 3시차부터 0이 되는 시계열 모형은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>AR(2)</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>AR(3)</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>MA(2)</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>MA(3)</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> AR(p)는 PACF가 p+1 시차부터 절단된다. 3시차부터 0이면 p = 2.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> AR(p)는 PACF가 p+1 시차부터 절단된다. 3시차부터 0이면 p = 2.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>변수 선택 기준인 AIC에 대한 설명으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>값이 클수록 좋은 모델이다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>값이 작을수록 좋은 모델이다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>변수 개수와 무관하다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>결정계수와 같은 값이다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> AIC, BIC는 작을수록 좋다. 모델 적합도와 변수 개수(복잡도)를 함께 고려한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> AIC, BIC는 작을수록 좋다. 모델 적합도와 변수 개수(복잡도)를 함께 고려한다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>다중공선성을 진단할 때 VIF가 얼마를 넘으면 심각하다고 보는가?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>1</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>2</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>5</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>10</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 일반적으로 VIF &gt; 10이면 다중공선성이 심각하다고 판단한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 일반적으로 VIF &gt; 10이면 다중공선성이 심각하다고 판단한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>시계열 자료의 평균이 일정하지 않을 때 정상화하는 방법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>로그 변환</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>차분</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>표준화</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>정규화</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 평균이 일정하지 않으면 차분, 분산이 일정하지 않으면 변환(로그 등).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 평균이 일정하지 않으면 차분, 분산이 일정하지 않으면 변환(로그 등).</p></div></li>
 </ol>
   </div>
 </section>
@@ -4606,67 +4666,67 @@ Proportion of Variance  0.52   0.21   0.15   0.12
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>0.75</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>0.7</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>0.8</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 재현율 = TP / (TP + FN) = 30 / 50 = 0.6. 정밀도는 30 / 40 = 0.75, 정확도는 70 / 100 = 0.7, 특이도는 40 / 50 = 0.8.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 재현율 = TP / (TP + FN) = 30 / 50 = 0.6. 정밀도는 30 / 40 = 0.75, 정확도는 70 / 100 = 0.7, 특이도는 40 / 50 = 0.8.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>ROC 곡선의 x축과 y축으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>x축 민감도, y축 특이도</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>x축 1 − 특이도, y축 민감도</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>x축 정밀도, y축 재현율</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>x축 민감도, y축 1 − 특이도</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> x축 FPR(1 − 특이도), y축 TPR(민감도).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> x축 FPR(1 − 특이도), y축 TPR(민감도).</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>부트스트랩에 대한 설명으로 옳지 않은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>복원 추출 방법을 사용한다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>한 번도 선택되지 않는 데이터 비율은 약 36.8%이다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>데이터가 적을 때 유용하다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>비복원 추출로 k개의 폴드를 만든다</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 비복원으로 k개 폴드를 만드는 것은 k-겹 교차검증이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 비복원으로 k개 폴드를 만드는 것은 k-겹 교차검증이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>여러 개의 약한 학습기를 순차적으로 만들고, 이전 모델이 잘못 분류한 데이터에 가중치를 주는 앙상블 기법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>배깅</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>부스팅</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>랜덤 포레스트</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>보팅</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 부스팅(AdaBoost, GBM, XGBoost 등)이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 부스팅(AdaBoost, GBM, XGBoost 등)이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>로지스틱 회귀에서 변수 x의 회귀계수가 β일 때 exp(β)의 의미는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>x가 1 증가할 때 확률이 β만큼 증가</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>x가 1 증가할 때 오즈가 exp(β)배 증가</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>x가 1 증가할 때 로그 오즈가 exp(β)배 증가</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>x와 y의 상관계수</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> exp(β)는 오즈비. x가 1단위 증가할 때 오즈가 exp(β)배 된다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> exp(β)는 오즈비. x가 1단위 증가할 때 오즈가 exp(β)배 된다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>군집 내 오차제곱합의 증가량이 최소가 되도록 군집을 병합하는 계층적 군집 방법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>최단 연결법</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>최장 연결법</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>평균 연결법</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>와드 연결법</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 와드(Ward) 연결법이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 와드(Ward) 연결법이다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>k-means 군집에 대한 설명으로 옳지 않은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>군집 수 k를 미리 정해야 한다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>이상치에 민감하다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>초기 중심값에 따라 결과가 달라질 수 있다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>밀도 기반으로 임의 모양의 군집을 잘 찾는다</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 밀도 기반으로 임의 모양 군집을 찾는 것은 DBSCAN이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 밀도 기반으로 임의 모양 군집을 찾는 것은 DBSCAN이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>전체 거래 1,000건 중 A 포함 200건, B 포함 250건, A와 B 동시 포함 100건이다. A → B의 향상도는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>0.5</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>1</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>2</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>2.5</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 신뢰도 = 100/200 = 0.5, P(B) = 250/1000 = 0.25, 향상도 = 0.5 / 0.25 = 2.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 신뢰도 = 100/200 = 0.5, P(B) = 250/1000 = 0.25, 향상도 = 0.5 / 0.25 = 2.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>의사결정나무에서 목표변수가 이산형일 때 사용하는 분리 기준이 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>카이제곱 통계량의 p-value</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>지니 지수</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>엔트로피 지수</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>분산의 감소량</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 분산의 감소량과 F 통계량은 연속형 목표변수(회귀나무)의 분리 기준이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 분산의 감소량과 F 통계량은 연속형 목표변수(회귀나무)의 분리 기준이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>지니 지수가 가장 큰(가장 불순한) 마디는? (○, ● 두 종류)</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>○○○○</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>○○○●</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>○○●●</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>○●●●</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 두 종류가 반반일 때 지니 = 1 − (0.25 + 0.25) = 0.5로 최대다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 두 종류가 반반일 때 지니 = 1 − (0.25 + 0.25) = 0.5로 최대다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>코호넨이 개발한 비지도 신경망으로, 고차원 데이터를 2차원 격자에 표현하는 군집 방법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>DBSCAN</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>SOM</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>혼합 분포 군집</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>k-medoids</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> SOM(Self-Organizing Map)은 입력층과 경쟁층으로 구성되고 경쟁 학습을 한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> SOM(Self-Organizing Map)은 입력층과 경쟁층으로 구성되고 경쟁 학습을 한다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -4686,121 +4746,121 @@ Proportion of Variance  0.52   0.21   0.15   0.12
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>XML 문서</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>상담 녹음 파일</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>센서 로그(JSON)</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 음성·이미지·동영상·자유 텍스트는 비정형이다. XML·JSON은 반정형. (데이터의 이해)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 음성·이미지·동영상·자유 텍스트는 비정형이다. XML·JSON은 반정형. (데이터의 이해)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>개인의 노하우를 매뉴얼로 작성하는 지식 변환 과정은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>공통화</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>표출화</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>연결화</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>내면화</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 암묵지 → 형식지 = 표출화. (데이터의 이해)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 암묵지 → 형식지 = 표출화. (데이터의 이해)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>빅데이터 위기 요인 중 '책임 원칙 훼손'의 통제 방안은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>동의제에서 책임제로 전환</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>결과 기반 책임 원칙 고수</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>알고리즘 접근 허용</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>데이터 마스킹</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (데이터의 가치와 미래)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (데이터의 가치와 미래)</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>데이터 사이언스의 구성 요소 중 IT 영역에 해당하지 않는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>시그널 프로세싱</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>데이터 웨어하우징</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>프로그래밍</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>스토리텔링</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 스토리텔링은 비즈니스 분석(소프트) 영역이다. (데이터 사이언스)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 스토리텔링은 비즈니스 분석(소프트) 영역이다. (데이터 사이언스)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>분석 대상이 무엇인지 모르지만 분석 방법은 아는 경우, 기존 방식으로 새로운 지식을 얻는 분석 유형은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>최적화</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>솔루션</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>통찰</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>발견</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 대상 Unknown, 방법 Known = 통찰(Insight). (분석 기획의 이해)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 대상 Unknown, 방법 Known = 통찰(Insight). (분석 기획의 이해)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>CRISP-DM에서 '모델 적용성 평가'가 수행되는 단계는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>데이터 이해</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>모델링</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>평가</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>전개</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 평가 단계: 분석 결과 평가, 모델링 과정 평가, 모델 적용성 평가. (분석 기획의 이해)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 평가 단계: 분석 결과 평가, 모델링 과정 평가, 모델 적용성 평가. (분석 기획의 이해)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>빅데이터 분석 방법론의 분석 기획 단계 산출물로 프로젝트 범위를 정의한 문서는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>WBS</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>SOW</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>ERD</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>데이터 정의서</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> SOW(Statement Of Work). WBS는 프로젝트 정의 및 계획 수립의 산출물. (분석 기획의 이해)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> SOW(Statement Of Work). WBS는 프로젝트 정의 및 계획 수립의 산출물. (분석 기획의 이해)</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>분석 과제 우선순위를 시급성 기준으로 정할 때, 포트폴리오 사분면에서 두 번째로 수행할 영역은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>1사분면</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>2사분면</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>3사분면</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>4사분면</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 시급성 기준 3 → 4 → 2. (분석 마스터 플랜)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 시급성 기준 3 → 4 → 2. (분석 마스터 플랜)</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>분석 성숙도 모델의 평가 부문이 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>비즈니스 부문</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>조직·역량 부문</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>IT 부문</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>재무 부문</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 비즈니스, 조직·역량, IT 3개 부문이다. (분석 마스터 플랜)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 비즈니스, 조직·역량, IT 3개 부문이다. (분석 마스터 플랜)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>R에서 <code>x &lt;- c(2, 4, 6, 8)</code>일 때 <code>x[x &gt; 3 &amp; x &lt; 8]</code>의 결과는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>4 6</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>4 6 8</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>2 4 6</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>6 8</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 3보다 크고 8보다 작은 값은 4, 6. (R 기초)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 3보다 크고 8보다 작은 값은 4, 6. (R 기초)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>결측값이 해당 변수의 값 자체와 관련되어 발생하는 경우는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>MCAR</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>MAR</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>MNAR</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>NULL</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 비무작위 결측(MNAR). 예: 소득이 높은 사람일수록 소득 응답을 거부. (R 기초와 데이터 마트)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 비무작위 결측(MNAR). 예: 소득이 높은 사람일수록 소득 응답을 거부. (R 기초와 데이터 마트)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>표본평균의 분포가 표본 크기가 커질수록 정규분포에 가까워진다는 정리는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>대수의 법칙</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>중심극한정리</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>베이즈 정리</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>체비셰프 부등식</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (통계 분석의 기초)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (통계 분석의 기초)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>세 개 이상 집단의 평균을 비교하는 모수 검정과, 그에 대응하는 비모수 검정의 짝으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>t검정 – 부호 검정</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>분산분석 – 크루스칼-왈리스 검정</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>분산분석 – 만-위트니 U 검정</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>카이제곱 검정 – 런 검정</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (통계 분석의 기초)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (통계 분석의 기초)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>유의수준 0.05에서 p-value가 0.03으로 나왔다. 옳은 해석은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>귀무가설을 채택한다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>귀무가설을 기각한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>2종 오류가 발생했다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>검정력이 0.97이다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> p-value &lt; α 이므로 귀무가설 기각. (통계 분석의 기초)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> p-value &lt; α 이므로 귀무가설 기각. (통계 분석의 기초)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>회귀분석 결과에서 '수정된 결정계수'를 사용하는 이유는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>독립변수가 늘면 결정계수가 무조건 커지는 문제를 보정하기 위해</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>잔차의 정규성을 검정하기 위해</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>다중공선성을 제거하기 위해</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>회귀계수의 부호를 결정하기 위해</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> (회귀분석)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> (회귀분석)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>시계열 모형 ARIMA(2, 1, 0)에 대한 설명으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>2번 차분하면 MA(1)</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>1번 차분하면 AR(2)</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>1번 차분하면 MA(2)</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>정상 시계열이다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> d = 1번 차분, p = 2, q = 0 → AR(2). 차분이 필요하므로 원래 시계열은 비정상. (시계열)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> d = 1번 차분, p = 2, q = 0 → AR(2). 차분이 필요하므로 원래 시계열은 비정상. (시계열)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>암 진단 모델에서 실제 환자를 놓치지 않는 것이 가장 중요할 때 중시해야 할 지표는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>정밀도</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>특이도</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>재현율</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>정확도</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 실제 Positive 중 Positive로 예측한 비율 = 재현율(민감도). (정형 데이터 마이닝)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 실제 Positive 중 Positive로 예측한 비율 = 재현율(민감도). (정형 데이터 마이닝)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>랜덤 포레스트에 대한 설명으로 옳지 않은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>배깅에 변수의 무작위 선택을 더했다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>여러 나무의 결과를 투표로 결합한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>단일 의사결정나무보다 해석이 쉽다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>변수 중요도를 제공한다</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 나무가 여러 개라 단일 나무보다 해석이 어렵다. (정형 데이터 마이닝)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 나무가 여러 개라 단일 나무보다 해석이 어렵다. (정형 데이터 마이닝)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>마할라노비스 거리에 대한 설명으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>변수 간 상관관계를 고려한 거리다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>범주형 변수에만 쓴다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>각 차이의 절댓값 합이다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>가장 큰 차이 하나만 본다</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 공분산 행렬을 이용해 변수 간 상관을 고려한다. ③은 맨해튼, ④는 체비셰프. (군집 분석)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 공분산 행렬을 이용해 변수 간 상관을 고려한다. ③은 맨해튼, ④는 체비셰프. (군집 분석)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>향상도(Lift)가 1보다 작을 때의 해석으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>두 품목은 서로 독립이다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>두 품목은 함께 구매되는 보완재 관계다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>두 품목은 서로 대체재 관계(음의 상관)다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>규칙의 신뢰도가 0이다</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 향상도 &lt; 1이면 음의 상관(대체재), = 1이면 독립, &gt; 1이면 양의 상관(보완재). (연관 분석)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 향상도 &lt; 1이면 음의 상관(대체재), = 1이면 독립, &gt; 1이면 양의 상관(보완재). (연관 분석)</p></div></li>
 </ol>
 
 <aside class="box box-tip">
@@ -4860,6 +4920,25 @@ Proportion of Variance  0.52   0.21   0.15   0.12
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
   var body = document.body;
 
+
+  /* ---- motion: 단원 제목 밑줄 긋기, 순서 목록을 단계 경로로, 목차 위치 표시 ---- */
+  var seen = function(els, cls, th){
+    if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add(cls); }); return; }
+    var o = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add(cls); o.unobserve(e.target); } }); }, {threshold: th || .2, rootMargin:'0px 0px -10% 0px'});
+    els.forEach(function(e){ o.observe(e); });
+  };
+  var steps = $$('.ch-body > ol:not(.quiz), .ch-body > .keep + ol:not(.quiz)').filter(function(o){ return o.children.length >= 3; });
+  steps.forEach(function(o){ o.classList.add('steps'); Array.prototype.forEach.call(o.children, function(li, i){ li.style.setProperty('--i', i); }); });
+  seen(steps, 'on', .3);
+  seen($$('.ch-head'), 'on', .6);
+  var mark = document.createElement('span'); mark.className = 'toc-mark'; mark.setAttribute('aria-hidden', 'true');
+  var tocBox = $('.toc'); if (tocBox) tocBox.appendChild(mark);
+  window.__tocMark = function(a){
+    if (!a || !tocBox) { mark.style.opacity = 0; return; }
+    var r = a.getBoundingClientRect(), br = tocBox.getBoundingClientRect();
+    mark.style.opacity = 1;
+    mark.style.transform = 'translateY(' + (r.top - br.top) + 'px) scaleY(' + r.height + ')';
+  };
   /* ---- progress bar + toc spy ---- */
   var bar = $('.progress i');
   var chs = $$('.chapter');
@@ -4884,6 +4963,7 @@ Proportion of Variance  0.52   0.21   0.15   0.12
       curSub = s;
       if (s && tocSub[s.id] && c && c.contains(s)) tocSub[s.id].classList.add('on');
     }
+    if (window.__tocMark) window.__tocMark((s && tocSub[s.id] && c && c.contains(s)) ? tocSub[s.id] : (c ? tocCh[c.id] : null));
   }
   addEventListener('scroll', function(){ if (!ticking){ ticking = true; requestAnimationFrame(spy); } }, {passive:true});
   spy();
@@ -4904,6 +4984,7 @@ Proportion of Variance  0.52   0.21   0.15   0.12
     q.classList.add('done');
     $$('.opt', q).forEach(function(o){ if (+o.dataset.i === ans) o.classList.add('right'); });
     if (pick !== ans) b.classList.add('wrong');
+    q.classList.add(pick === ans ? 'got' : 'miss');
   });
   $$('.q').forEach(function(q){
     var t = document.createElement('button'); t.type = 'button'; t.className = 'ans-toggle'; t.textContent = '정답만 보기';
@@ -4942,7 +5023,6 @@ Proportion of Variance  0.52   0.21   0.15   0.12
     body.classList.toggle('pick-mode', !all);
     body.classList.toggle('no-ans', !withAns);
     fillCover(ids);
-    revs.forEach(function(el){ el.classList.add('in'); });
     var t = document.title;
     if (!all && ids.length === 1) document.title = t.replace(' 교본', '') + ' - ' + $('#' + ids[0]).dataset.title;
     modal.hidden = true;
@@ -4960,7 +5040,6 @@ Proportion of Variance  0.52   0.21   0.15   0.12
     body.classList.remove('pick-mode', 'no-ans'); chs.forEach(function(c){ c.classList.remove('pr'); });
     fillCover(null);
   });
-  addEventListener('beforeprint', function(){ revs.forEach(function(el){ el.classList.add('in'); }); });
   /* 브라우저 메뉴(Ctrl+P)로 바로 인쇄해도 표지 목록이 채워지도록 */
   fillCover(null);
 

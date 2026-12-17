@@ -45,7 +45,7 @@ def render_quiz(lines):
         for i, o in enumerate(q["opts"], 1):
             h.append('<li><button type="button" class="opt" data-i="%d"><span class="n">%s</span><span>%s</span></button></li>' %
                      (i, CIRCLE[i-1], inline(o)))
-        h.append('</ol><div class="ans"><p><b>정답 %s</b> %s</p></div></li>' %
+        h.append('</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 %s</b> %s</p></div></li>' %
                  (CIRCLE[q["ans"]-1], inline(q["exp"].strip())))
     h.append('</ol>')
     return "\n".join(h)

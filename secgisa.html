@@ -85,7 +85,10 @@ html{scrollbar-color:var(--line) transparent}
 
 /* chapter */
 .chapter{padding-top:96px}
-.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:2px solid var(--text);position:relative}
+.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:1px solid var(--line);position:relative}
+.ch-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--text);transform-origin:0 50%}
+.js .ch-head::after{transform:scaleX(0);transition:transform 900ms var(--ease-io)}
+.js .ch-head.on::after{transform:none}
 .ch-head h2{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.025em;font-weight:800}
 .ch-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:14px;font-size:15px;color:var(--text-2)}
 .ch-meta .ch-n{font-variant-numeric:tabular-nums}
@@ -169,6 +172,53 @@ td code{white-space:nowrap}
 
 .end{margin-top:120px;padding-top:28px;border-top:1px solid var(--line);color:var(--text-2);font-size:15px}
 
+
+/* ===== motion ===== */
+/* 첫 화면: 제목 → 설명 → 버튼 순서로, 오른쪽 그림은 살짝 늦게 */
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(28px)}}
+.js .hero-text>*{animation:rise 640ms var(--ease-out) both}
+.js .hero-text>:nth-child(2){animation-delay:80ms}
+.js .hero-text>:nth-child(3){animation-delay:150ms}
+.js .hero-text>:nth-child(4){animation-delay:220ms}
+.js .hero-fig{animation:slideIn 800ms var(--ease-out) 200ms both}
+
+/* 순서 목록 → 단계 경로: 선이 위에서 아래로 그어지고 번호가 차례로 채워짐 */
+.ch-body ol.steps{list-style:none;padding-left:0;counter-reset:st;position:relative}
+.ch-body ol.steps::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.ch-body ol.steps::after{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--accent);transform-origin:50% 0}
+.ch-body ol.steps>li{counter-increment:st;position:relative;padding-left:44px;margin:0 0 12px;min-height:28px}
+.ch-body ol.steps>li::before{content:counter(st);position:absolute;left:0;top:.1em;width:28px;height:28px;border-radius:50%;box-sizing:border-box;
+  display:grid;place-items:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;
+  background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent);z-index:1}
+.js .ch-body ol.steps::after{transform:scaleY(0);transition:transform 1100ms var(--ease-io)}
+.js .ch-body ol.steps.on::after{transform:none}
+.js .ch-body ol.steps>li::before{background:var(--bg);color:var(--text-2);border-color:var(--line);
+  transition:background-color 260ms var(--ease-out),color 260ms var(--ease-out),border-color 260ms var(--ease-out);
+  transition-delay:calc(var(--i) * 140ms + 120ms)}
+.js .ch-body ol.steps.on>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* 목차: 지금 읽는 위치를 따라 움직이는 막대 */
+.toc{position:relative}
+.toc-mark{position:absolute;left:0;top:0;width:2px;height:1px;background:var(--accent);transform-origin:0 0;opacity:0;pointer-events:none;
+  transition:transform 320ms var(--ease-io),opacity 200ms var(--ease-out)}
+
+/* 문제: 정답은 왼쪽부터 채워지고 체크가 그려짐, 오답은 짧게 흔들림, 해설은 아래에서 올라옴 */
+.opt{position:relative;overflow:hidden}
+.opt>span{position:relative}
+.opt::before{content:"";position:absolute;inset:0;background:var(--ok-bg);transform:scaleX(0);transform-origin:0 50%;transition:transform 420ms var(--ease-out)}
+.opt.right::before{transform:none}
+.opt.right{background:#fff}
+.opt.wrong{animation:shake 320ms var(--ease-out)}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.opt.right .n{color:var(--ok);font-weight:700}
+.q.done .ans{animation:rise 360ms var(--ease-out) 120ms both}
+.ans-ok{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.ans-ok path{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.q.got .ans-ok path{animation:draw 420ms var(--ease-out) 180ms forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.q:not(.got) .ans-ok{display:none}
+
 /* modal */
 .modal[hidden]{display:none}
 .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}
@@ -230,6 +280,10 @@ td code{white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none;transition:none}
+  .js .ch-body ol.steps>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);transition:none}
+  .opt::before,.toc-mark{transition:none}
+  .ans-ok path{stroke-dashoffset:0}
   *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important}
   .sidebar{transition:none}
 }
@@ -242,6 +296,12 @@ td code{white-space:nowrap}
   html,body{background:#fff;font-size:10pt;line-height:1.62;scroll-behavior:auto}
   .topbar,.progress,.sidebar,.hero,.ch-pdf,.modal,.fig-ctrl,.ans-toggle,.no-print,.end{display:none !important}
   .layout{display:block;padding:0;max-width:none}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none !important}
+  .js .ch-body ol.steps>li::before{background:var(--accent) !important;color:var(--accent-ink) !important;border-color:var(--accent) !important}
+  .ch-body ol.steps::before,.ch-body ol.steps::after{display:none}
+  .ch-body ol.steps>li{padding-left:9mm}
+  .ch-body ol.steps>li::before{width:6mm;height:6mm;font-size:8.5pt}
+  .opt::before,.toc-mark,.ans-ok{display:none !important}
   .content{max-width:none;padding:0}
   body.pick-mode .chapter:not(.pr){display:none !important}
 
@@ -1201,61 +1261,61 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>wtmp</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>btmp</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>lastlog</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> btmp. wtmp는 로그인·로그아웃 이력(last), utmp는 현재 로그인(w, who).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> btmp. wtmp는 로그인·로그아웃 이력(last), utmp는 현재 로그인(w, who).</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>실행하는 동안 파일 소유자의 권한으로 동작하게 하는 특수 권한은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>SetUID</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>SetGID</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Sticky Bit</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>umask</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> SetUID(4000). root 소유 SetUID 파일은 점검 대상이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> SetUID(4000). root 소유 SetUID 파일은 점검 대상이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>프로세스의 스택·힙·라이브러리 주소를 실행할 때마다 무작위로 배치하는 기법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>DEP</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ASLR</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>스택 가드</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>카나리</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> ASLR이다. DEP는 데이터 영역의 코드 실행을 막는다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> ASLR이다. DEP는 데이터 영역의 코드 실행을 막는다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>윈도우에서 계정과 비밀번호 해시를 저장하는 데이터베이스는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>LSA</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>SAM</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>SRM</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>SID</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> SAM이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> SAM이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>syslog 우선순위 중 가장 높은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>crit</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>alert</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>emerg</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>err</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> emerg &gt; alert &gt; crit &gt; err &gt; warning &gt; notice &gt; info &gt; debug.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> emerg &gt; alert &gt; crit &gt; err &gt; warning &gt; notice &gt; info &gt; debug.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>자기 복제 기능이 없고 정상 프로그램으로 위장하는 악성코드는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>바이러스</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>웜</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>트로이 목마</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>봇</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 트로이 목마는 자기 복제를 하지 않는다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 트로이 목마는 자기 복제를 하지 않는다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>참조 모니터가 만족해야 하는 조건이 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>우회 불가</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>변조 불가</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>검증 가능</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>암호화 필수</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 우회 불가, 변조 불가, 검증 가능.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 우회 불가, 변조 불가, 검증 가능.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>윈도우 보안 이벤트 로그에서 로그온 실패를 뜻하는 이벤트 ID는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>4624</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>4625</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>4634</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>4720</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 4624 성공, 4625 실패, 4634 로그오프, 4720 계정 생성.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 4624 성공, 4625 실패, 4634 로그오프, 4720 계정 생성.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>TCP Wrapper에서 먼저 검사하는 파일은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>/etc/hosts.deny</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>/etc/hosts.allow</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>/etc/inetd.conf</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>/etc/services</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> hosts.allow를 먼저 보고, 없으면 hosts.deny를 본다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> hosts.allow를 먼저 보고, 없으면 hosts.deny를 본다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>클라우드 책임 공유 모델에서 고객의 보안 책임이 가장 큰 서비스 모델은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>SaaS</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>PaaS</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>IaaS</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>모두 같다</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> IaaS는 OS부터 고객이 관리한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> IaaS는 OS부터 고객이 관리한다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1813,49 +1873,49 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>표현 계층</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>응용 계층</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>전송 계층</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 표현 계층이다. 세션 계층은 동기화와 대화 관리.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 표현 계층이다. 세션 계층은 동기화와 대화 관리.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>IP 주소를 MAC 주소로 변환하는 프로토콜은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>RARP</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ARP</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>ICMP</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>DNS</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> ARP이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> ARP이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>192.168.10.0/24 네트워크를 /27로 나눌 때 만들어지는 서브넷 수와 서브넷당 사용 가능한 호스트 수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>4개, 62</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>8개, 30</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>8개, 32</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>16개, 14</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 3비트를 빌려 2³ = 8개, 호스트 비트 5개 → 32 − 2 = 30.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 3비트를 빌려 2³ = 8개, 호스트 비트 5개 → 32 − 2 = 30.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>다음 중 UDP를 사용하는 것으로 가장 적절한 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>웹 페이지 전송</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>이메일 전송</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>실시간 음성 통화</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>파일 다운로드</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 실시간 서비스는 속도가 중요해 UDP를 쓴다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 실시간 서비스는 속도가 중요해 UDP를 쓴다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>링크 상태 방식으로 다익스트라 알고리즘을 사용하는 내부 라우팅 프로토콜은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>RIP</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>OSPF</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>BGP</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>EGP</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> OSPF. RIP는 거리 벡터(홉 수).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> OSPF. RIP는 거리 벡터(홉 수).</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>IPv6에 대한 설명으로 틀린 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>128비트 주소를 사용한다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>브로드캐스트 방식을 사용한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>16진수로 표기한다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>연속된 0은 ::로 한 번 생략할 수 있다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> IPv6에는 브로드캐스트가 없다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> IPv6에는 브로드캐스트가 없다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>오류를 검출할 뿐 아니라 정정까지 할 수 있는 코드는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>패리티 비트</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>CRC</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>해밍 코드</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>체크섬</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 해밍 코드는 1비트 오류를 정정할 수 있다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 해밍 코드는 1비트 오류를 정정할 수 있다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>5개의 노드를 망형(Mesh)으로 모두 연결할 때 필요한 회선 수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>5</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>10</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>20</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>25</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> n(n−1)/2 = 5 × 4 / 2 = 10.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> n(n−1)/2 = 5 × 4 / 2 = 10.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2317,61 +2377,61 @@ alert tcp any any -&gt; 10.0.0.0/24 80 (msg:&quot;SQL Injection&quot;; content:&
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>NULL 스캔</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>XMAS 스캔</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>SYN 스캔</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> SYN 스캔은 열린 포트에서 SYN/ACK가 돌아온다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> SYN 스캔은 열린 포트에서 SYN/ACK가 돌아온다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>출발지 IP를 피해자로 위조한 ICMP Echo Request를 브로드캐스트 주소로 보내는 공격은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>랜드 어택</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>스머프 공격</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>티어드롭</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>SYN 플러딩</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 스머프다. 라우터에서 directed-broadcast를 차단해 막는다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 스머프다. 라우터에서 directed-broadcast를 차단해 막는다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>SYN 플러딩 공격의 대응책으로 가장 적절한 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>SYN 쿠키 사용</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ARP 테이블 정적 설정</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>DNSSEC 적용</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>WEP 사용</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> SYN 쿠키는 백로그 큐에 상태를 저장하지 않고 연결을 처리한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> SYN 쿠키는 백로그 큐에 상태를 저장하지 않고 연결을 처리한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>HTTP 헤더의 끝을 알리는 개행 문자를 보내지 않아 연결을 오래 점유하는 공격은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>RUDY</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Slowloris</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>HTTP GET 플러딩</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>CC 공격</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> Slowloris다. RUDY는 POST 본문을 천천히 보낸다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> Slowloris다. RUDY는 POST 본문을 천천히 보낸다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>IPSec에서 데이터 암호화 기능을 제공하는 프로토콜은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>AH</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ESP</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>IKE</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>SA</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> ESP는 암호화와 인증, AH는 인증·무결성만.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> ESP는 암호화와 인증, AH는 인증·무결성만.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>오용 탐지 방식 IDS의 특징으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>새로운 공격을 잘 탐지한다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>오탐이 많다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>알려진 공격 패턴(시그니처)을 사용한다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>정상 행위 프로파일을 학습한다</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 오용 탐지는 시그니처 기반, 이상 탐지는 정상 행위 기반.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 오용 탐지는 시그니처 기반, 이상 탐지는 정상 행위 기반.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>외부 라우터와 내부 라우터 사이에 DMZ를 두는 방화벽 구축 형태는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>스크리닝 라우터</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>듀얼 홈드 게이트웨이</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>스크린드 호스트</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>스크린드 서브넷</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 가장 안전한 구조다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 가장 안전한 구조다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>ARP 스푸핑의 대응책으로 가장 적절한 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>정적 ARP 테이블 설정</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>SYN 쿠키</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>방화벽 기본 허용</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>WEP 암호화</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 게이트웨이 MAC을 정적으로 고정한다. 스위치의 DAI 기능도 있다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 게이트웨이 MAC을 정적으로 고정한다. 스위치의 DAI 기능도 있다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>피해자로 위조한 요청을 DNS·NTP 서버에 보내 큰 응답을 피해자에게 보내는 공격은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>DRDoS (반사·증폭 공격)</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>세션 하이재킹</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>스위치 재밍</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>IP 스푸핑만</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 반사·증폭 공격이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 반사·증폭 공격이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>WPA3에서 사전 대입 공격을 막기 위해 도입한 인증 방식은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>TKIP</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>PSK</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>SAE</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>WEP</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> SAE(Simultaneous Authentication of Equals).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> SAE(Simultaneous Authentication of Equals).</p></div></li>
 </ol>
   </div>
 </section>
@@ -2815,55 +2875,55 @@ ps.setString(1, id); ps.setString(2, pw);
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>저장형 XSS</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>CSRF</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>SQL 삽입</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 저장형(Stored) XSS다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 저장형(Stored) XSS다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>로그인한 사용자가 의도하지 않은 요청을 서버로 보내게 하는 공격의 대응으로 가장 적절한 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>HttpOnly 쿠키</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>CSRF 토큰 검증</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Prepared Statement</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>DNSSEC</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> CSRF 대응이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> CSRF 대응이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>발신 서버가 메일에 전자서명을 하고 수신 측이 DNS에 공개된 키로 검증하는 메일 인증 기술은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>SPF</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>DKIM</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>DMARC</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>PGP</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> DKIM이다. SPF는 허용 IP 목록, DMARC는 정책.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> DKIM이다. SPF는 허용 IP 목록, DMARC는 정책.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>Apache 웹 서버에서 디렉터리 목록 노출을 막는 설정은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>ServerTokens Prod</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Options -Indexes</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>AllowOverride None</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>LimitRequestBody</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> Indexes 옵션을 제거한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> Indexes 옵션을 제거한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>DNS 응답에 전자서명을 붙여 위·변조를 막지만, 기밀성은 제공하지 않는 기술은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>DoH</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>DNSSEC</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>TSIG</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>DNS 터널링</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> DNSSEC는 무결성·출처 인증을 제공한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> DNSSEC는 무결성·출처 인증을 제공한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>낮은 등급의 정보를 모아 높은 등급의 정보를 알아내는 데이터베이스 보안 위협은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>추론</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>집성</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>다중 인스턴스화</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>섭동</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 집성(Aggregation)이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 집성(Aggregation)이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>DBMS 엔진에 내장되어 응용 프로그램 수정 없이 데이터 파일을 암호화하는 방식은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>API 방식</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>플러그인 방식</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>TDE 방식</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>파일 암호화 방식</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> TDE(Transparent Data Encryption).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> TDE(Transparent Data Encryption).</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>SET에서 주문 정보와 결제 정보를 분리해 상점과 은행이 각자 필요한 정보만 보게 하는 기술은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>은닉 서명</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>이중 서명</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>그룹 서명</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>위임 서명</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 이중 서명이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 이중 서명이다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>FTP PORT 명령을 악용해 제3의 호스트를 스캔하는 공격은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>FTP 바운스 공격</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>익명 FTP 공격</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>tftp 공격</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>디렉터리 리스팅</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> FTP 바운스 공격이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> FTP 바운스 공격이다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -3527,67 +3587,67 @@ A → B: 5⁶ mod 23 = 8 / B → A: 5¹⁵ mod 23 = 19.
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>DES</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>ARIA</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>SEED</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> DES다. AES·ARIA는 SPN 구조.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> DES다. AES·ARIA는 SPN 구조.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>한국에서 개발한 블록 암호 중 SPN 구조를 사용하는 국가 표준 알고리즘은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>SEED</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ARIA</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>HIGHT</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>IDEA</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> ARIA. SEED는 Feistel 구조.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> ARIA. SEED는 Feistel 구조.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>같은 평문 블록이 항상 같은 암호문 블록이 되어 패턴이 노출되는 운용 모드는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>ECB</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>CBC</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>CTR</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>OFB</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> ECB 모드다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> ECB 모드다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>큰 수의 소인수분해 문제의 어려움에 기반한 공개키 알고리즘은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Diffie-Hellman</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ElGamal</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>RSA</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>ECC</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> RSA. DH·ElGamal은 이산대수, ECC는 타원곡선 이산대수.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> RSA. DH·ElGamal은 이산대수, ECC는 타원곡선 이산대수.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>RSA에서 p = 5, q = 11, e = 3일 때 개인키 d는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>7</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>27</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>13</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>17</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> φ(n) = 4 × 10 = 40. 3 × d ≡ 1 (mod 40) → d = 27 (3 × 27 = 81 = 2 × 40 + 1).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> φ(n) = 4 × 10 = 40. 3 × d ≡ 1 (mod 40) → d = 27 (3 × 27 = 81 = 2 × 40 + 1).</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>전자서명이 제공하지 않는 보안 서비스는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>인증</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>무결성</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>부인 방지</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>기밀성</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 전자서명만으로는 내용을 숨기지 못한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 전자서명만으로는 내용을 숨기지 못한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>인증서의 폐지 여부를 실시간으로 확인하는 프로토콜은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>CRL</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>OCSP</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>LDAP</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>X.509</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> OCSP다. CRL은 주기적으로 받는 목록.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> OCSP다. CRL은 주기적으로 받는 목록.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>커버로스에 대한 설명으로 틀린 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>대칭키 암호를 사용한다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>KDC는 AS와 TGS로 구성된다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>시간 동기화가 필요 없다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>KDC가 단일 장애점이 될 수 있다</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 티켓에 타임스탬프를 쓰므로 시간 동기화가 필요하다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 티켓에 타임스탬프를 쓰므로 시간 동기화가 필요하다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>무결성을 위해 하위 등급 읽기와 상위 등급 쓰기를 금지하는 모델은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>벨-라파둘라</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>비바</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>클락-윌슨</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>만리장성</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 비바(Biba) 모델이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 비바(Biba) 모델이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>생체 인식에서 FAR과 FRR이 같아지는 지점으로, 낮을수록 정확한 시스템인 지표는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>FAR</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>FRR</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>CER</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>TPR</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> CER(EER)이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> CER(EER)이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>전자투표처럼 서명자가 내용을 모른 채 서명하게 하는 기법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>이중 서명</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>은닉 서명</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>그룹 서명</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>위임 서명</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 은닉(블라인드) 서명이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 은닉(블라인드) 서명이다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -4083,61 +4143,61 @@ SLE = 1억 × 0.4 = 4,000만 원 / ALE = 4,000만 × 0.1 = <strong>400만 원</s
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>1,000만 원</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>2,500만 원</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>5,000만 원</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> SLE = 5,000만 × 0.2 = 1,000만, ALE = 1,000만 × 0.5 = 500만 원.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> SLE = 5,000만 × 0.2 = 1,000만, ALE = 1,000만 × 0.5 = 500만 원.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>보험에 가입해 위험을 제3자에게 넘기는 위험 처리 전략은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>수용</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>감소</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>회피</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>전가</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 위험 전가(Transfer)다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 위험 전가(Transfer)다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>재해 발생 시 즉시 복구가 가능하도록 주 센터와 같은 시스템을 실시간으로 운영하는 재해 복구 센터는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>미러 사이트</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>핫 사이트</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>웜 사이트</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>콜드 사이트</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 미러 사이트다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 미러 사이트다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>디지털 포렌식 원칙 중 증거의 수집·이송·분석·보관 과정을 모두 기록해 관리하는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>정당성</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>재현성</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>연계 보관성</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>신속성</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> Chain of Custody.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> Chain of Custody.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>ISMS-P 인증 기준의 총 개수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>80개</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>92개</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>102개</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>114개</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 16 + 64 + 22 = 102개. ISMS만은 80개.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 16 + 64 + 22 = 102개. ISMS만은 80개.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>개인정보 보호법상 고유식별정보가 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>주민등록번호</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>여권번호</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>운전면허번호</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>휴대전화번호</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 고유식별정보는 주민등록번호, 여권번호, 운전면허번호, 외국인등록번호.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 고유식별정보는 주민등록번호, 여권번호, 운전면허번호, 외국인등록번호.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>가명정보를 정보주체의 동의 없이 처리할 수 있는 목적이 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>통계 작성</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>과학적 연구</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>공익적 기록 보존</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>마케팅 광고</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 마케팅은 해당하지 않는다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 마케팅은 해당하지 않는다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>정보보호 제품의 보안성을 평가하는 국제 공통평가기준(CC)의 평가 보증 등급 범위는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>EAL0 ~ EAL5</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>EAL1 ~ EAL7</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Level 1 ~ Level 5</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>A ~ D 등급</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> EAL1부터 EAL7까지.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> EAL1부터 EAL7까지.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>기준선(베이스라인) 접근법의 특징으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>조직 특성을 정밀하게 반영한다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>시간과 비용이 가장 많이 든다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>표준화된 보호 대책을 체크리스트로 적용한다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>전문가의 경험에만 의존한다</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 빠르고 저렴하지만 조직 특성 반영이 부족하다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 빠르고 저렴하지만 조직 특성 반영이 부족하다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>동일한 준식별자 값을 가진 레코드가 최소 k개 이상 존재하도록 하는 비식별 적정성 평가 모델은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>k-익명성</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>l-다양성</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>t-근접성</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>차분 프라이버시</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> k-익명성이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> k-익명성이다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -4256,7 +4316,7 @@ Nov  7 03:20:44 web sshd[2901]: Accepted password for root from 203.0.113.7 port
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>pacct</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>secure</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>lastlog</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> pacct(프로세스 계정 로그).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> pacct(프로세스 계정 로그).</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>다음 tcpdump 출력이 나타내는 상태로 가장 적절한 것은? (같은 출발지 포트가 계속 바뀌며 반복)</p>
 <pre><code class="language-text">IP 198.51.100.x.40001 &gt; 10.0.0.5.80: Flags [S]
 IP 198.51.100.y.40002 &gt; 10.0.0.5.80: Flags [S]
@@ -4267,31 +4327,31 @@ IP 198.51.100.z.40003 &gt; 10.0.0.5.80: Flags [S]
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>SYN 플러딩</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>DNS 증폭</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>세션 하이재킹</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> SYN만 대량으로 오고 3-way handshake가 완료되지 않는다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> SYN만 대량으로 오고 3-way handshake가 완료되지 않는다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>Snort 규칙에서 대소문자를 구분하지 않고 문자열을 검사하게 하는 옵션은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>content</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>nocase</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>offset</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>depth</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> nocase.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> nocase.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>Apache에서 응답 헤더의 서버 버전 정보를 최소화하는 설정은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>ServerTokens Prod</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Options -Indexes</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>ServerSignature On</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>KeepAlive Off</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> ServerTokens Prod. ServerSignature Off도 함께 설정한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> ServerTokens Prod. ServerSignature Off도 함께 설정한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>웹 로그에서 <code>/upload/a.jsp?cmd=whoami</code> 같은 요청이 보일 때 가장 의심되는 공격은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>XSS</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>웹셸</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>CSRF</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>디렉터리 리스팅</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 업로드된 스크립트로 시스템 명령을 실행하는 웹셸이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 업로드된 스크립트로 시스템 명령을 실행하는 웹셸이다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>SSH 설정에서 root 계정의 원격 로그인을 막는 항목은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>PermitRootLogin no</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>PasswordAuthentication yes</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Port 2222</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>AllowUsers root</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> <code>/etc/ssh/sshd_config</code>의 PermitRootLogin no.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> <code>/etc/ssh/sshd_config</code>의 PermitRootLogin no.</p></div></li>
 </ol>
   </div>
 </section>
@@ -4310,121 +4370,121 @@ IP 198.51.100.z.40003 &gt; 10.0.0.5.80: Flags [S]
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>wtmp</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>btmp</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>pacct</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> (시스템 보안)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> (시스템 보안)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>다음 중 root 소유의 SetUID 파일을 찾는 명령으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>find / -user root -perm -4000</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>find / -user root -perm -2000</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>find / -perm -1000 -user root</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>find / -name setuid</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 4000이 SetUID. (시스템 보안)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 4000이 SetUID. (시스템 보안)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>포맷 스트링 공격의 대응으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>printf(buf) 대신 printf("%s", buf) 사용</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>strcpy 사용</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>스택 크기 확대</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>로그 비활성화</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 서식 문자열을 고정한다. (시스템 보안)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 서식 문자열을 고정한다. (시스템 보안)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>파일 시스템 해시값을 저장해 두고 변조 여부를 점검하는 도구는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Nmap</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Tripwire</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Snort</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>tcpdump</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (시스템 보안)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (시스템 보안)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>IP 헤더에서 라우터를 거칠 때마다 1씩 줄어 0이 되면 폐기되는 필드는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Fragment Offset</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>TTL</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Protocol</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Checksum</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (네트워크)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (네트워크)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>TCP 플래그 중 연결을 강제로 즉시 끊는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>FIN</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>RST</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>PSH</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>URG</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (네트워크)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (네트워크)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>스위치의 MAC 주소 테이블을 가짜 MAC으로 가득 채워 허브처럼 동작하게 만드는 공격은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>ARP 리다이렉트</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>스위치 재밍 (MAC 플러딩)</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>ICMP 리다이렉트</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>DNS 스푸핑</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 포트 보안으로 막는다. (네트워크 보안)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 포트 보안으로 막는다. (네트워크 보안)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>공격자가 IP 단편의 오프셋을 겹치게 조작해 재조립 과정에서 오류를 일으키는 공격은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>티어드롭</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>랜드</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>스머프</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Ping of Death</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> (네트워크 보안)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> (네트워크 보안)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>정상 트래픽에서 벗어난 행위를 탐지하여 새로운 공격도 탐지할 수 있지만 오탐률이 높은 방식은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>오용 탐지</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>이상 탐지</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>시그니처 탐지</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>패턴 매칭</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (네트워크 보안)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (네트워크 보안)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>IPSec 터널 모드에 대한 설명으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>원래 IP 헤더는 보호하지 않는다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>원래 IP 패킷 전체를 새 IP 헤더로 감싼다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>종단 호스트 간에만 사용한다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>암호화를 지원하지 않는다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 게이트웨이 간 VPN에 주로 쓴다. (네트워크 보안)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 게이트웨이 간 VPN에 주로 쓴다. (네트워크 보안)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>"아무것도 신뢰하지 않고 모든 접근을 지속적으로 검증한다"는 보안 모델은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>심층 방어</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>제로 트러스트</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>경계 보안</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>허니넷</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (최신 보안 동향)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (최신 보안 동향)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>XSS 대응으로 가장 적절한 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>출력 시 HTML 특수문자를 엔티티로 변환</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Prepared Statement 사용</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>SYN 쿠키</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>DNSSEC</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> (어플리케이션 보안)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> (어플리케이션 보안)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>서버가 공격자가 지정한 내부 주소로 요청을 보내도록 만드는 OWASP Top 10 항목은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>CSRF</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>SSRF</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>XXE</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>IDOR</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (어플리케이션 보안)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (어플리케이션 보안)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>메일 발신 도메인에서 허용된 메일 서버 IP 목록을 DNS TXT 레코드에 등록하는 기술은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>SPF</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>DKIM</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>DMARC</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>S/MIME</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> (어플리케이션 보안)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> (어플리케이션 보안)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>쿠키에 설정해 자바스크립트로 쿠키에 접근하지 못하게 하는 속성은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Secure</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>HttpOnly</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>SameSite</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Domain</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> XSS로 세션 쿠키가 탈취되는 것을 막는다. (어플리케이션 보안)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> XSS로 세션 쿠키가 탈취되는 것을 막는다. (어플리케이션 보안)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>AES의 블록 크기는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>64비트</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>128비트</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>192비트</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>256비트</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 키는 128/192/256, 블록은 항상 128비트. (정보보안 일반)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 키는 128/192/256, 블록은 항상 128비트. (정보보안 일반)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>메시지 인증 코드(MAC)가 제공하지 않는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>무결성</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>메시지 출처 인증</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>부인 방지</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>변조 탐지</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 송신·수신이 같은 키를 가져 누가 만들었는지 제3자에게 증명할 수 없다. (정보보안 일반)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 송신·수신이 같은 키를 가져 누가 만들었는지 제3자에게 증명할 수 없다. (정보보안 일반)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>Diffie-Hellman 키 교환이 취약한 공격은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>중간자 공격</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>생일 공격</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>사전 공격</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>재전송 공격만</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 인증이 없으면 중간자가 양쪽과 각각 키를 교환할 수 있다. (정보보안 일반)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 인증이 없으면 중간자가 양쪽과 각각 키를 교환할 수 있다. (정보보안 일반)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>역할에 권한을 부여하고 사용자에게 역할을 할당하는 접근통제는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>DAC</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>MAC</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>RBAC</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>BLP</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> (정보보안 일반)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> (정보보안 일반)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>양자컴퓨터의 쇼어 알고리즘으로 가장 크게 위협받는 암호는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>AES-256</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>SHA-256</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>RSA</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>일회용 패드</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 소인수분해·이산대수 기반 공개키 암호가 위협받는다. (최신 보안 동향)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 소인수분해·이산대수 기반 공개키 암호가 위협받는다. (최신 보안 동향)</p></div></li>
 </ol>
 
 <h3 id="s54">관리·법규 추가 문제</h3>
@@ -4434,19 +4494,19 @@ IP 198.51.100.z.40003 &gt; 10.0.0.5.80: Flags [S]
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>RTO</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>DRP</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>RPO</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 업무 영향 분석(BIA)이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 업무 영향 분석(BIA)이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>정량적 위험 분석에서 ALE를 구하는 식은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>AV × EF</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>SLE × ARO</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>SLE ÷ ARO</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>AV × ARO</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> SLE = AV × EF, ALE = SLE × ARO.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> SLE = AV × EF, ALE = SLE × ARO.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>개인정보 유출을 알게 된 개인정보처리자가 정보주체에게 통지해야 하는 기한은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>24시간 이내</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>72시간 이내</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>7일 이내</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>30일 이내</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 72시간 이내 통지가 원칙이다 (2026년 기준).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 72시간 이내 통지가 원칙이다 (2026년 기준).</p></div></li>
 </ol>
 
 <aside class="box box-tip">
@@ -4507,6 +4567,25 @@ IP 198.51.100.z.40003 &gt; 10.0.0.5.80: Flags [S]
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
   var body = document.body;
 
+
+  /* ---- motion: 단원 제목 밑줄 긋기, 순서 목록을 단계 경로로, 목차 위치 표시 ---- */
+  var seen = function(els, cls, th){
+    if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add(cls); }); return; }
+    var o = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add(cls); o.unobserve(e.target); } }); }, {threshold: th || .2, rootMargin:'0px 0px -10% 0px'});
+    els.forEach(function(e){ o.observe(e); });
+  };
+  var steps = $$('.ch-body > ol:not(.quiz), .ch-body > .keep + ol:not(.quiz)').filter(function(o){ return o.children.length >= 3; });
+  steps.forEach(function(o){ o.classList.add('steps'); Array.prototype.forEach.call(o.children, function(li, i){ li.style.setProperty('--i', i); }); });
+  seen(steps, 'on', .3);
+  seen($$('.ch-head'), 'on', .6);
+  var mark = document.createElement('span'); mark.className = 'toc-mark'; mark.setAttribute('aria-hidden', 'true');
+  var tocBox = $('.toc'); if (tocBox) tocBox.appendChild(mark);
+  window.__tocMark = function(a){
+    if (!a || !tocBox) { mark.style.opacity = 0; return; }
+    var r = a.getBoundingClientRect(), br = tocBox.getBoundingClientRect();
+    mark.style.opacity = 1;
+    mark.style.transform = 'translateY(' + (r.top - br.top) + 'px) scaleY(' + r.height + ')';
+  };
   /* ---- progress bar + toc spy ---- */
   var bar = $('.progress i');
   var chs = $$('.chapter');
@@ -4531,6 +4610,7 @@ IP 198.51.100.z.40003 &gt; 10.0.0.5.80: Flags [S]
       curSub = s;
       if (s && tocSub[s.id] && c && c.contains(s)) tocSub[s.id].classList.add('on');
     }
+    if (window.__tocMark) window.__tocMark((s && tocSub[s.id] && c && c.contains(s)) ? tocSub[s.id] : (c ? tocCh[c.id] : null));
   }
   addEventListener('scroll', function(){ if (!ticking){ ticking = true; requestAnimationFrame(spy); } }, {passive:true});
   spy();
@@ -4551,6 +4631,7 @@ IP 198.51.100.z.40003 &gt; 10.0.0.5.80: Flags [S]
     q.classList.add('done');
     $$('.opt', q).forEach(function(o){ if (+o.dataset.i === ans) o.classList.add('right'); });
     if (pick !== ans) b.classList.add('wrong');
+    q.classList.add(pick === ans ? 'got' : 'miss');
   });
   $$('.q').forEach(function(q){
     var t = document.createElement('button'); t.type = 'button'; t.className = 'ans-toggle'; t.textContent = '정답만 보기';
@@ -4589,7 +4670,6 @@ IP 198.51.100.z.40003 &gt; 10.0.0.5.80: Flags [S]
     body.classList.toggle('pick-mode', !all);
     body.classList.toggle('no-ans', !withAns);
     fillCover(ids);
-    revs.forEach(function(el){ el.classList.add('in'); });
     var t = document.title;
     if (!all && ids.length === 1) document.title = t.replace(' 교본', '') + ' - ' + $('#' + ids[0]).dataset.title;
     modal.hidden = true;
@@ -4607,7 +4687,6 @@ IP 198.51.100.z.40003 &gt; 10.0.0.5.80: Flags [S]
     body.classList.remove('pick-mode', 'no-ans'); chs.forEach(function(c){ c.classList.remove('pr'); });
     fillCover(null);
   });
-  addEventListener('beforeprint', function(){ revs.forEach(function(el){ el.classList.add('in'); }); });
   /* 브라우저 메뉴(Ctrl+P)로 바로 인쇄해도 표지 목록이 채워지도록 */
   fillCover(null);
 

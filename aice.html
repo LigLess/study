@@ -85,7 +85,10 @@ html{scrollbar-color:var(--line) transparent}
 
 /* chapter */
 .chapter{padding-top:96px}
-.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:2px solid var(--text);position:relative}
+.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:1px solid var(--line);position:relative}
+.ch-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--text);transform-origin:0 50%}
+.js .ch-head::after{transform:scaleX(0);transition:transform 900ms var(--ease-io)}
+.js .ch-head.on::after{transform:none}
 .ch-head h2{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.025em;font-weight:800}
 .ch-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:14px;font-size:15px;color:var(--text-2)}
 .ch-meta .ch-n{font-variant-numeric:tabular-nums}
@@ -169,6 +172,53 @@ td code{white-space:nowrap}
 
 .end{margin-top:120px;padding-top:28px;border-top:1px solid var(--line);color:var(--text-2);font-size:15px}
 
+
+/* ===== motion ===== */
+/* 첫 화면: 제목 → 설명 → 버튼 순서로, 오른쪽 그림은 살짝 늦게 */
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(28px)}}
+.js .hero-text>*{animation:rise 640ms var(--ease-out) both}
+.js .hero-text>:nth-child(2){animation-delay:80ms}
+.js .hero-text>:nth-child(3){animation-delay:150ms}
+.js .hero-text>:nth-child(4){animation-delay:220ms}
+.js .hero-fig{animation:slideIn 800ms var(--ease-out) 200ms both}
+
+/* 순서 목록 → 단계 경로: 선이 위에서 아래로 그어지고 번호가 차례로 채워짐 */
+.ch-body ol.steps{list-style:none;padding-left:0;counter-reset:st;position:relative}
+.ch-body ol.steps::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.ch-body ol.steps::after{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--accent);transform-origin:50% 0}
+.ch-body ol.steps>li{counter-increment:st;position:relative;padding-left:44px;margin:0 0 12px;min-height:28px}
+.ch-body ol.steps>li::before{content:counter(st);position:absolute;left:0;top:.1em;width:28px;height:28px;border-radius:50%;box-sizing:border-box;
+  display:grid;place-items:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;
+  background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent);z-index:1}
+.js .ch-body ol.steps::after{transform:scaleY(0);transition:transform 1100ms var(--ease-io)}
+.js .ch-body ol.steps.on::after{transform:none}
+.js .ch-body ol.steps>li::before{background:var(--bg);color:var(--text-2);border-color:var(--line);
+  transition:background-color 260ms var(--ease-out),color 260ms var(--ease-out),border-color 260ms var(--ease-out);
+  transition-delay:calc(var(--i) * 140ms + 120ms)}
+.js .ch-body ol.steps.on>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* 목차: 지금 읽는 위치를 따라 움직이는 막대 */
+.toc{position:relative}
+.toc-mark{position:absolute;left:0;top:0;width:2px;height:1px;background:var(--accent);transform-origin:0 0;opacity:0;pointer-events:none;
+  transition:transform 320ms var(--ease-io),opacity 200ms var(--ease-out)}
+
+/* 문제: 정답은 왼쪽부터 채워지고 체크가 그려짐, 오답은 짧게 흔들림, 해설은 아래에서 올라옴 */
+.opt{position:relative;overflow:hidden}
+.opt>span{position:relative}
+.opt::before{content:"";position:absolute;inset:0;background:var(--ok-bg);transform:scaleX(0);transform-origin:0 50%;transition:transform 420ms var(--ease-out)}
+.opt.right::before{transform:none}
+.opt.right{background:#fff}
+.opt.wrong{animation:shake 320ms var(--ease-out)}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.opt.right .n{color:var(--ok);font-weight:700}
+.q.done .ans{animation:rise 360ms var(--ease-out) 120ms both}
+.ans-ok{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.ans-ok path{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.q.got .ans-ok path{animation:draw 420ms var(--ease-out) 180ms forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.q:not(.got) .ans-ok{display:none}
+
 /* modal */
 .modal[hidden]{display:none}
 .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}
@@ -230,6 +280,10 @@ td code{white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none;transition:none}
+  .js .ch-body ol.steps>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);transition:none}
+  .opt::before,.toc-mark{transition:none}
+  .ans-ok path{stroke-dashoffset:0}
   *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important}
   .sidebar{transition:none}
 }
@@ -242,6 +296,12 @@ td code{white-space:nowrap}
   html,body{background:#fff;font-size:10pt;line-height:1.62;scroll-behavior:auto}
   .topbar,.progress,.sidebar,.hero,.ch-pdf,.modal,.fig-ctrl,.ans-toggle,.no-print,.end{display:none !important}
   .layout{display:block;padding:0;max-width:none}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none !important}
+  .js .ch-body ol.steps>li::before{background:var(--accent) !important;color:var(--accent-ink) !important;border-color:var(--accent) !important}
+  .ch-body ol.steps::before,.ch-body ol.steps::after{display:none}
+  .ch-body ol.steps>li{padding-left:9mm}
+  .ch-body ol.steps>li::before{width:6mm;height:6mm;font-size:8.5pt}
+  .opt::before,.toc-mark,.ans-ok{display:none !important}
   .content{max-width:none;padding:0}
   body.pick-mode .chapter:not(.pr){display:none !important}
 
@@ -804,19 +864,19 @@ df.pivot_table(index=&quot;city&quot;, columns=&quot;type&quot;, values=&quot;pr
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>df.info()</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>df.head()</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>df.shape</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> info()다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> info()다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>df.iloc[0:3]이 반환하는 행의 개수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>2</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>3</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>4</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>0</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> iloc은 끝 위치를 포함하지 않으므로 0, 1, 2 세 행이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> iloc은 끝 위치를 포함하지 않으므로 0, 1, 2 세 행이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>'city' 열의 범주별 개수를 세는 코드는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>df["city"].count()</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>df["city"].value_counts()</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>df["city"].unique()</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>df.groupby("city")</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> value_counts()다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> value_counts()다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -867,13 +927,13 @@ sns.pairplot(df[[&quot;age&quot;, &quot;price&quot;, &quot;area&quot;]])
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>sns.heatmap</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>sns.histplot</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>sns.boxplot</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> df.corr() 결과를 heatmap으로 그린다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> df.corr() 결과를 heatmap으로 그린다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>범주형 타깃 변수의 클래스별 데이터 개수를 막대로 보는 함수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>sns.countplot</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>sns.scatterplot</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>sns.kdeplot</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>sns.jointplot</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> countplot이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> countplot이다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -948,31 +1008,31 @@ X_valid = scaler.transform(X_valid)        # 검증 데이터는 transform만
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>pd.to_numeric(df["a"], errors="coerce")</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>df["a"].replace("", 0)</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>df["a"].fillna(0)</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> errors="coerce"를 쓴다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> errors="coerce"를 쓴다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>범주형 열을 0/1 더미 열로 바꾸는 pandas 함수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>pd.get_dummies</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>pd.factorize</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>pd.cut</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>pd.melt</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> get_dummies다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> get_dummies다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>데이터를 학습 80%, 검증 20%로 나누는 train_test_split 인자는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>train_size=0.2</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>test_size=0.2</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>random_state=0.2</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>stratify=0.2</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> test_size=0.2다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> test_size=0.2다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>스케일링 순서로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>전체 데이터에 fit_transform 후 분할</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>분할 후 train에 fit_transform, valid에 transform</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>분할 후 valid에 fit_transform, train에 transform</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>분할 후 둘 다 fit_transform</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 데이터 누수를 막는다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 데이터 누수를 막는다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>분류 문제에서 학습·검증 데이터의 클래스 비율을 같게 유지하려면 train_test_split에 어떤 인자를 주는가?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>shuffle=False</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>stratify=y</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>random_state=42</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>test_size=0.3</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> stratify다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> stratify다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1124,31 +1184,31 @@ print(imp.head())
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>fit()</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>compile()</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>learn()</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> fit()이다. compile()은 Keras.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> fit()이다. compile()은 Keras.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>분류 모델에서 클래스별 확률을 반환하는 메서드는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>predict()</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>predict_proba()</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>score()</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>transform()</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> predict_proba()다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> predict_proba()다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>랜덤 포레스트에서 트리 개수를 정하는 인자는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>max_depth</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>n_estimators</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>learning_rate</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>n_neighbors</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> n_estimators다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> n_estimators다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>회귀 모델의 평균 절대 오차를 계산하는 함수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>mean_squared_error</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>mean_absolute_error</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>r2_score</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>accuracy_score</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> MAE다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> MAE다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>실제 양성 중 모델이 양성으로 맞힌 비율은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>정확도</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>정밀도</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>재현율</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>특이도</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> TP / (TP + FN).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> TP / (TP + FN).</p></div></li>
 </ol>
   </div>
 </section>
@@ -1276,31 +1336,31 @@ pred_multi = np.argmax(model.predict(X_valid), axis=1) # 다중 분류
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Dense(3, activation="softmax")</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Dense(3, activation="relu")</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Dense(1)</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 클래스 수만큼, softmax.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 클래스 수만큼, softmax.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>레이블이 0, 1, 2 정수일 때 쓰는 손실 함수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>binary_crossentropy</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>categorical_crossentropy</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>sparse_categorical_crossentropy</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>mse</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 정수 레이블이면 sparse를 쓴다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 정수 레이블이면 sparse를 쓴다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>집값을 예측하는 회귀 모델의 출력층과 손실 함수 조합은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Dense(1, activation="sigmoid") / binary_crossentropy</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Dense(1) / mse</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Dense(10, activation="softmax") / mse</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Dense(1, activation="relu") / accuracy</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 회귀는 활성화 없는 Dense(1)과 mse.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 회귀는 활성화 없는 Dense(1)과 mse.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>검증 손실이 개선되지 않을 때 학습을 멈추게 하는 콜백은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>ModelCheckpoint</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>EarlyStopping</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Dropout</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>TensorBoard</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> EarlyStopping이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> EarlyStopping이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>학습 데이터 1,000개, batch_size 100이면 1 epoch 동안 가중치는 몇 번 갱신되는가?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>1</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>10</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>100</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>1,000</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 1000 / 100 = 10번.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 1000 / 100 = 10번.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1419,25 +1479,25 @@ print(acc)
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>scaler.fit(pd.concat([X_train, X_valid]))</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>scaler.transform(X_valid)</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>train_test_split 후 스케일링</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 검증 데이터 정보가 학습에 들어간다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 검증 데이터 정보가 학습에 들어간다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>df.drop("customerID", axis=1)에서 axis=1의 의미는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>행 삭제</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>열 삭제</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>첫 번째 행 삭제</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>결측 삭제</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> axis=1은 열 방향이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> axis=1은 열 방향이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>Keras 이진 분류 모델의 predict 결과를 0/1 클래스로 바꾸는 코드는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>np.argmax(pred)</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>(pred &gt; 0.5).astype(int)</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>pred.round(2)</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>pred.sum()</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 시그모이드 확률을 0.5 기준으로 나눈다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 시그모이드 확률을 0.5 기준으로 나눈다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>회귀 문제에서 train_test_split에 stratify를 쓰지 않는 이유는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>타깃이 연속형이라 클래스 비율이 없기 때문</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>속도가 느려서</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>random_state와 충돌해서</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>회귀는 분할하지 않아서</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> stratify는 범주 비율을 맞추는 기능이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> stratify는 범주 비율을 맞추는 기능이다.</p></div></li>
 </ol>
 
 <aside class="box box-tip">
@@ -1493,6 +1553,25 @@ print(acc)
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
   var body = document.body;
 
+
+  /* ---- motion: 단원 제목 밑줄 긋기, 순서 목록을 단계 경로로, 목차 위치 표시 ---- */
+  var seen = function(els, cls, th){
+    if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add(cls); }); return; }
+    var o = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add(cls); o.unobserve(e.target); } }); }, {threshold: th || .2, rootMargin:'0px 0px -10% 0px'});
+    els.forEach(function(e){ o.observe(e); });
+  };
+  var steps = $$('.ch-body > ol:not(.quiz), .ch-body > .keep + ol:not(.quiz)').filter(function(o){ return o.children.length >= 3; });
+  steps.forEach(function(o){ o.classList.add('steps'); Array.prototype.forEach.call(o.children, function(li, i){ li.style.setProperty('--i', i); }); });
+  seen(steps, 'on', .3);
+  seen($$('.ch-head'), 'on', .6);
+  var mark = document.createElement('span'); mark.className = 'toc-mark'; mark.setAttribute('aria-hidden', 'true');
+  var tocBox = $('.toc'); if (tocBox) tocBox.appendChild(mark);
+  window.__tocMark = function(a){
+    if (!a || !tocBox) { mark.style.opacity = 0; return; }
+    var r = a.getBoundingClientRect(), br = tocBox.getBoundingClientRect();
+    mark.style.opacity = 1;
+    mark.style.transform = 'translateY(' + (r.top - br.top) + 'px) scaleY(' + r.height + ')';
+  };
   /* ---- progress bar + toc spy ---- */
   var bar = $('.progress i');
   var chs = $$('.chapter');
@@ -1517,6 +1596,7 @@ print(acc)
       curSub = s;
       if (s && tocSub[s.id] && c && c.contains(s)) tocSub[s.id].classList.add('on');
     }
+    if (window.__tocMark) window.__tocMark((s && tocSub[s.id] && c && c.contains(s)) ? tocSub[s.id] : (c ? tocCh[c.id] : null));
   }
   addEventListener('scroll', function(){ if (!ticking){ ticking = true; requestAnimationFrame(spy); } }, {passive:true});
   spy();
@@ -1537,6 +1617,7 @@ print(acc)
     q.classList.add('done');
     $$('.opt', q).forEach(function(o){ if (+o.dataset.i === ans) o.classList.add('right'); });
     if (pick !== ans) b.classList.add('wrong');
+    q.classList.add(pick === ans ? 'got' : 'miss');
   });
   $$('.q').forEach(function(q){
     var t = document.createElement('button'); t.type = 'button'; t.className = 'ans-toggle'; t.textContent = '정답만 보기';
@@ -1575,7 +1656,6 @@ print(acc)
     body.classList.toggle('pick-mode', !all);
     body.classList.toggle('no-ans', !withAns);
     fillCover(ids);
-    revs.forEach(function(el){ el.classList.add('in'); });
     var t = document.title;
     if (!all && ids.length === 1) document.title = t.replace(' 교본', '') + ' - ' + $('#' + ids[0]).dataset.title;
     modal.hidden = true;
@@ -1593,7 +1673,6 @@ print(acc)
     body.classList.remove('pick-mode', 'no-ans'); chs.forEach(function(c){ c.classList.remove('pr'); });
     fillCover(null);
   });
-  addEventListener('beforeprint', function(){ revs.forEach(function(el){ el.classList.add('in'); }); });
   /* 브라우저 메뉴(Ctrl+P)로 바로 인쇄해도 표지 목록이 채워지도록 */
   fillCover(null);
 

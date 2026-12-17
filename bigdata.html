@@ -85,7 +85,10 @@ html{scrollbar-color:var(--line) transparent}
 
 /* chapter */
 .chapter{padding-top:96px}
-.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:2px solid var(--text);position:relative}
+.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:1px solid var(--line);position:relative}
+.ch-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--text);transform-origin:0 50%}
+.js .ch-head::after{transform:scaleX(0);transition:transform 900ms var(--ease-io)}
+.js .ch-head.on::after{transform:none}
 .ch-head h2{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.025em;font-weight:800}
 .ch-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:14px;font-size:15px;color:var(--text-2)}
 .ch-meta .ch-n{font-variant-numeric:tabular-nums}
@@ -169,6 +172,53 @@ td code{white-space:nowrap}
 
 .end{margin-top:120px;padding-top:28px;border-top:1px solid var(--line);color:var(--text-2);font-size:15px}
 
+
+/* ===== motion ===== */
+/* 첫 화면: 제목 → 설명 → 버튼 순서로, 오른쪽 그림은 살짝 늦게 */
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(28px)}}
+.js .hero-text>*{animation:rise 640ms var(--ease-out) both}
+.js .hero-text>:nth-child(2){animation-delay:80ms}
+.js .hero-text>:nth-child(3){animation-delay:150ms}
+.js .hero-text>:nth-child(4){animation-delay:220ms}
+.js .hero-fig{animation:slideIn 800ms var(--ease-out) 200ms both}
+
+/* 순서 목록 → 단계 경로: 선이 위에서 아래로 그어지고 번호가 차례로 채워짐 */
+.ch-body ol.steps{list-style:none;padding-left:0;counter-reset:st;position:relative}
+.ch-body ol.steps::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.ch-body ol.steps::after{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--accent);transform-origin:50% 0}
+.ch-body ol.steps>li{counter-increment:st;position:relative;padding-left:44px;margin:0 0 12px;min-height:28px}
+.ch-body ol.steps>li::before{content:counter(st);position:absolute;left:0;top:.1em;width:28px;height:28px;border-radius:50%;box-sizing:border-box;
+  display:grid;place-items:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;
+  background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent);z-index:1}
+.js .ch-body ol.steps::after{transform:scaleY(0);transition:transform 1100ms var(--ease-io)}
+.js .ch-body ol.steps.on::after{transform:none}
+.js .ch-body ol.steps>li::before{background:var(--bg);color:var(--text-2);border-color:var(--line);
+  transition:background-color 260ms var(--ease-out),color 260ms var(--ease-out),border-color 260ms var(--ease-out);
+  transition-delay:calc(var(--i) * 140ms + 120ms)}
+.js .ch-body ol.steps.on>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* 목차: 지금 읽는 위치를 따라 움직이는 막대 */
+.toc{position:relative}
+.toc-mark{position:absolute;left:0;top:0;width:2px;height:1px;background:var(--accent);transform-origin:0 0;opacity:0;pointer-events:none;
+  transition:transform 320ms var(--ease-io),opacity 200ms var(--ease-out)}
+
+/* 문제: 정답은 왼쪽부터 채워지고 체크가 그려짐, 오답은 짧게 흔들림, 해설은 아래에서 올라옴 */
+.opt{position:relative;overflow:hidden}
+.opt>span{position:relative}
+.opt::before{content:"";position:absolute;inset:0;background:var(--ok-bg);transform:scaleX(0);transform-origin:0 50%;transition:transform 420ms var(--ease-out)}
+.opt.right::before{transform:none}
+.opt.right{background:#fff}
+.opt.wrong{animation:shake 320ms var(--ease-out)}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.opt.right .n{color:var(--ok);font-weight:700}
+.q.done .ans{animation:rise 360ms var(--ease-out) 120ms both}
+.ans-ok{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.ans-ok path{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.q.got .ans-ok path{animation:draw 420ms var(--ease-out) 180ms forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.q:not(.got) .ans-ok{display:none}
+
 /* modal */
 .modal[hidden]{display:none}
 .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}
@@ -230,6 +280,10 @@ td code{white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none;transition:none}
+  .js .ch-body ol.steps>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);transition:none}
+  .opt::before,.toc-mark{transition:none}
+  .ans-ok path{stroke-dashoffset:0}
   *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important}
   .sidebar{transition:none}
 }
@@ -242,6 +296,12 @@ td code{white-space:nowrap}
   html,body{background:#fff;font-size:10pt;line-height:1.62;scroll-behavior:auto}
   .topbar,.progress,.sidebar,.hero,.ch-pdf,.modal,.fig-ctrl,.ans-toggle,.no-print,.end{display:none !important}
   .layout{display:block;padding:0;max-width:none}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none !important}
+  .js .ch-body ol.steps>li::before{background:var(--accent) !important;color:var(--accent-ink) !important;border-color:var(--accent) !important}
+  .ch-body ol.steps::before,.ch-body ol.steps::after{display:none}
+  .ch-body ol.steps>li{padding-left:9mm}
+  .ch-body ol.steps>li::before{width:6mm;height:6mm;font-size:8.5pt}
+  .opt::before,.toc-mark,.ans-ok{display:none !important}
   .content{max-width:none;padding:0}
   body.pick-mode .chapter:not(.pr){display:none !important}
 
@@ -975,31 +1035,31 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Velocity</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Veracity</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Variety</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> Veracity(정확성)이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> Veracity(정확성)이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>HDFS에서 파일의 메타데이터를 관리하는 노드는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>데이터노드</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>네임노드</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>리소스 매니저</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>노드 매니저</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 네임노드가 메타데이터, 데이터노드가 실제 블록을 저장한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 네임노드가 메타데이터, 데이터노드가 실제 블록을 저장한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>하둡 데이터를 SQL과 비슷한 언어로 질의할 수 있게 하는 도구는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Pig</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Hive</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Sqoop</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Flume</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> HiveQL을 사용한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> HiveQL을 사용한다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>k-익명성의 동질성 공격 취약점을 보완하기 위해 민감 정보의 다양성을 확보하는 모델은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>l-다양성</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>t-근접성</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>차분 프라이버시</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>가명처리</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> l-다양성이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> l-다양성이다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>가명정보를 정보주체 동의 없이 처리할 수 있는 목적이 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>통계 작성</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>과학적 연구</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>공익적 기록 보존</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>맞춤형 광고</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 상업적 광고는 해당하지 않는다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 상업적 광고는 해당하지 않는다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1238,37 +1298,37 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>솔루션</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>통찰</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>발견</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 솔루션이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 솔루션이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>Sample → Explore → Modify → Model → Assess 단계로 구성된 방법론은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>KDD</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>CRISP-DM</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>SEMMA</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>빅데이터 분석 방법론</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> SAS사의 SEMMA다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> SAS사의 SEMMA다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>관계형 데이터베이스와 하둡 사이의 데이터 전송에 사용하는 도구는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Flume</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Kafka</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Sqoop</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Scrapy</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> Sqoop이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> Sqoop이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>MongoDB가 해당하는 NoSQL 유형은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>키-값</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>컬럼 기반</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>문서 기반</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>그래프</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> JSON 형태의 문서(BSON)를 저장한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> JSON 형태의 문서(BSON)를 저장한다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>CAP 이론의 세 요소가 아닌 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>일관성</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>가용성</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>분할 내성</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>원자성</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 원자성은 ACID의 요소다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 원자성은 ACID의 요소다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>"무엇을 해야 하는가"에 답하는 분석 유형은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>기술 분석</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>진단 분석</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>예측 분석</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>처방 분석</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 처방 분석이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 처방 분석이다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1460,31 +1520,31 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>MAR</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>MNAR</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>NULL</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 비무작위 결측이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 비무작위 결측이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>모델 학습 과정에서 변수 선택이 함께 이루어지는 방법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>필터</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>래퍼</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>임베디드</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>전진 선택</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 라쏘 회귀가 대표적이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 라쏘 회귀가 대표적이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>소수 클래스의 이웃 샘플 사이에 가상의 샘플을 생성하는 오버샘플링 기법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>토멕 링크</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>SMOTE</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>랜덤 언더샘플링</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>CNN</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> SMOTE다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> SMOTE다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>값을 (x − min) / (max − min)으로 변환하는 방법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>표준화</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>정규화(Min-Max)</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>로그 변환</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Box-Cox</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 0~1 범위로 바꾼다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 0~1 범위로 바꾼다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>클래스 정보를 이용해 집단 간 분리를 최대화하는 차원 축소 기법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>PCA</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>LDA</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>t-SNE</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>SVD</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> LDA는 지도 학습 차원 축소다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> LDA는 지도 학습 차원 축소다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1711,37 +1771,37 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>변동계수</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>사분위수 범위</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>표준오차</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 변동계수(CV)다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 변동계수(CV)다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>평균과 분산이 같은 이산형 확률분포는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>이항분포</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>포아송분포</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>기하분포</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>정규분포</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 둘 다 λ다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 둘 다 λ다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>세 개 이상 집단의 중앙값을 비교하는 비모수 검정은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>만-위트니 U</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>크루스칼-왈리스</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>윌콕슨 부호순위</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>부호 검정</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 일원분산분석에 대응하는 비모수 검정이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 일원분산분석에 대응하는 비모수 검정이다.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>귀무가설이 참인데 기각하는 오류는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>1종 오류</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>2종 오류</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>표본 오차</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>검정력</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> α다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> α다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>표본의 크기를 4배로 늘리면 표준오차는 어떻게 되는가?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>4배</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>2배</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>1/2</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>1/4</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> σ/√n이므로 √4 = 2배로 나뉘어 1/2이 된다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> σ/√n이므로 √4 = 2배로 나뉘어 1/2이 된다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>모집단 내부를 서로 이질적인 집단으로 나누고 각 집단에서 무작위로 추출하는 방법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>계통 추출</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>층화 추출</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>군집 추출</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>편의 추출</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 층화 추출이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 층화 추출이다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2080,49 +2140,49 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>XGBoost</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>랜덤 포레스트</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>스태킹</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 랜덤 포레스트다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 랜덤 포레스트다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>CHAID 의사결정나무에서 범주형 목표변수의 분리 기준은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>지니 지수</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>엔트로피</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>카이제곱 통계량</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>분산 감소</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> CART는 지니, C4.5는 엔트로피.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> CART는 지니, C4.5는 엔트로피.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>입력 64×64 이미지에 3×3 필터, 패딩 1, 스트라이드 1로 합성곱하면 출력 크기는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>62×62</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>64×64</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>66×66</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>32×32</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (64 − 3 + 2) / 1 + 1 = 64.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (64 − 3 + 2) / 1 + 1 = 64.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>RNN의 장기 의존성 문제를 해결하기 위해 게이트 구조를 도입한 모델은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>CNN</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>LSTM</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>GAN</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>오토인코더</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> LSTM은 입력·망각·출력 게이트를 가진다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> LSTM은 입력·망각·출력 게이트를 가진다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>밀도 기반으로 임의 모양의 군집을 찾고 노이즈를 구분하는 군집 기법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>K-means</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>계층적 군집</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>DBSCAN</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>SOM</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> DBSCAN이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> DBSCAN이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>연관 규칙의 향상도가 1보다 작을 때의 의미는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>두 품목은 독립이다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>두 품목은 양의 상관관계다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>두 품목은 음의 상관관계다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>신뢰도가 0이다</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 대체재 관계로 본다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 대체재 관계로 본다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>네트워크에서 다른 노드 사이의 최단 경로에 얼마나 자주 위치하는지를 나타내는 중심성은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>연결 중심성</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>근접 중심성</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>매개 중심성</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>위세 중심성</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 매개 중심성이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 매개 중심성이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>문서 내 단어 빈도와 역문서 빈도를 곱해 단어의 중요도를 계산하는 기법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>BoW</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>TF-IDF</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Word2Vec</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>LDA</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> TF-IDF다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> TF-IDF다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2411,43 +2471,43 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>MSE</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>RMSE</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>MAPE</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> RMSE다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> RMSE다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>실제값이 0인 데이터가 있을 때 계산할 수 없는 지표는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>MAE</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>RMSE</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>MAPE</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>R²</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 실제값으로 나누므로 0이면 계산할 수 없다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 실제값으로 나누므로 0이면 계산할 수 없다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>학습 중 일부 뉴런을 무작위로 비활성화해 과대적합을 줄이는 기법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>배치 정규화</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>드롭아웃</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>조기 종료</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>데이터 증강</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 드롭아웃이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 드롭아웃이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>모멘텀과 RMSProp의 장점을 결합한 옵티마이저는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>SGD</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>AdaGrad</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Adam</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Nesterov</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> Adam이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> Adam이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>세 변수의 관계를 x, y 위치와 원의 크기로 표현하는 차트는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>히스토그램</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>버블 차트</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>파이 차트</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>트리맵</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 관계 시각화의 버블 차트다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 관계 시각화의 버블 차트다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>여러 변수를 얼굴의 눈·코·입 모양으로 표현하는 비교 시각화는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>스타 차트</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>체르노프 페이스</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>평행 좌표</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>히트맵</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 체르노프 페이스다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 체르노프 페이스다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>하이퍼파라미터에 해당하지 않는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>학습률</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>KNN의 K</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>신경망의 가중치</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>트리의 최대 깊이</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 가중치는 학습으로 정해지는 매개변수다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 가중치는 학습으로 정해지는 매개변수다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2543,19 +2603,19 @@ print(round(result, 3))
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>df["score"] = df["score"].fillna(df["score"].mean())</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>df.fillna("score", "mean")</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>df["score"].dropna()</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 결과를 다시 대입해야 원본에 반영된다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 결과를 다시 대입해야 원본에 반영된다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>pandas Series의 std()가 계산하는 기본 표준편차는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>모표준편차 (ddof=0)</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>표본표준편차 (ddof=1)</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>표준오차</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>분산</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> pandas는 ddof=1, numpy는 ddof=0이 기본.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> pandas는 ddof=1, numpy는 ddof=0이 기본.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>두 조건을 모두 만족하는 행을 고르는 코드로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>df[df.a &gt; 1 and df.b &lt; 5]</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>df[(df.a &gt; 1) &amp; (df.b &lt; 5)]</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>df[df.a &gt; 1 &amp; df.b &lt; 5]</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>df.where(a &gt; 1, b &lt; 5)</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 괄호와 &amp;를 사용한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 괄호와 &amp;를 사용한다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2702,19 +2762,19 @@ print(logit.llf, logit.aic)          # 로그 우도, AIC
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>stats.chi2_contingency</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>stats.f_oneway</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>stats.pearsonr</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 교차표를 넣어 카이제곱 독립성 검정을 한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 교차표를 넣어 카이제곱 독립성 검정을 한다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>같은 사람의 운동 전후 체중을 비교하는 검정 함수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>stats.ttest_1samp</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>stats.ttest_ind</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>stats.ttest_rel</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>stats.kruskal</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 대응표본 t검정이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 대응표본 t검정이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>로지스틱 회귀 계수가 0.405일 때 해당 변수가 1 증가하면 오즈는 약 몇 배인가?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>0.405배</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>1.5배</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>2배</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>0.67배</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> exp(0.405) ≈ 1.5.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> exp(0.405) ≈ 1.5.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2733,79 +2793,79 @@ print(logit.llf, logit.aic)          # 로그 우도, AIC
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Kafka</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Hive</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Oozie</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (기획)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (기획)</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>NoSQL의 특성을 나타내는 BASE에 포함되지 않는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Basically Available</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Soft state</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Eventually consistent</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Atomicity</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> (기획)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> (기획)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>개인정보 비식별화 기법 중 '35세'를 '30대'로 바꾸는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>가명처리</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>총계처리</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>데이터 범주화</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>데이터 마스킹</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> (기획)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> (기획)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>상자 그림에서 이상치로 판단하는 기준은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>평균 ± 1 표준편차 밖</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Q1 − 1.5 IQR 미만 또는 Q3 + 1.5 IQR 초과</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>중앙값 ± IQR 밖</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>최솟값과 최댓값</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (탐색)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (탐색)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>오른쪽으로 꼬리가 긴 분포에서 대푯값의 크기 순서는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>평균 &gt; 중앙값 &gt; 최빈값</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>최빈값 &gt; 중앙값 &gt; 평균</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>중앙값 &gt; 평균 &gt; 최빈값</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>모두 같다</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> (탐색)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> (탐색)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>독립변수 간 다중공선성을 진단할 때 사용하는 지표는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>AIC</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>VIF</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>R²</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>AUC</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (모델링)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (모델링)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>부스팅에 대한 설명으로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>여러 모델을 병렬로 독립 학습한다</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>이전 모델이 틀린 데이터에 가중치를 주며 순차 학습한다</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>분산을 줄이는 것이 주목적이다</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>랜덤 포레스트가 대표적이다</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (모델링)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (모델링)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>CNN에서 특징 맵의 크기를 줄이는 층은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>합성곱층</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>풀링층</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>완전 연결층</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>드롭아웃층</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (모델링)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (모델링)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>ARIMA(1, 1, 2) 모형의 의미로 옳은 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>1번 차분 후 AR(1), MA(2)</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>2번 차분 후 AR(1), MA(1)</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>AR(2), MA(1), 차분 없음</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>1번 차분 후 AR(2), MA(1)</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> (모델링)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> (모델링)</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>ROC 곡선의 x축은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>민감도</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>특이도</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>1 − 특이도</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>정밀도</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> (결과 해석)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> (결과 해석)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>정밀도 0.8, 재현율 0.5일 때 F1 점수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>0.615</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>0.65</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>0.4</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>0.7</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 2 × 0.8 × 0.5 / 1.3 ≈ 0.615. (결과 해석)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 2 × 0.8 × 0.5 / 1.3 ≈ 0.615. (결과 해석)</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>지정한 하이퍼파라미터의 모든 조합을 시도하는 튜닝 방법은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>그리드 서치</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>랜덤 서치</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>베이지안 최적화</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>조기 종료</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> (결과 해석)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> (결과 해석)</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>지역별 값을 색의 진하기로 지도에 표현하는 시각화는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>카토그램</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>등치 지역도 (코로플레스)</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>버블맵</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>도트맵</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> (결과 해석)</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> (결과 해석)</p></div></li>
 </ol>
 
 <aside class="box box-tip">
@@ -2867,6 +2927,25 @@ print(logit.llf, logit.aic)          # 로그 우도, AIC
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
   var body = document.body;
 
+
+  /* ---- motion: 단원 제목 밑줄 긋기, 순서 목록을 단계 경로로, 목차 위치 표시 ---- */
+  var seen = function(els, cls, th){
+    if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add(cls); }); return; }
+    var o = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add(cls); o.unobserve(e.target); } }); }, {threshold: th || .2, rootMargin:'0px 0px -10% 0px'});
+    els.forEach(function(e){ o.observe(e); });
+  };
+  var steps = $$('.ch-body > ol:not(.quiz), .ch-body > .keep + ol:not(.quiz)').filter(function(o){ return o.children.length >= 3; });
+  steps.forEach(function(o){ o.classList.add('steps'); Array.prototype.forEach.call(o.children, function(li, i){ li.style.setProperty('--i', i); }); });
+  seen(steps, 'on', .3);
+  seen($$('.ch-head'), 'on', .6);
+  var mark = document.createElement('span'); mark.className = 'toc-mark'; mark.setAttribute('aria-hidden', 'true');
+  var tocBox = $('.toc'); if (tocBox) tocBox.appendChild(mark);
+  window.__tocMark = function(a){
+    if (!a || !tocBox) { mark.style.opacity = 0; return; }
+    var r = a.getBoundingClientRect(), br = tocBox.getBoundingClientRect();
+    mark.style.opacity = 1;
+    mark.style.transform = 'translateY(' + (r.top - br.top) + 'px) scaleY(' + r.height + ')';
+  };
   /* ---- progress bar + toc spy ---- */
   var bar = $('.progress i');
   var chs = $$('.chapter');
@@ -2891,6 +2970,7 @@ print(logit.llf, logit.aic)          # 로그 우도, AIC
       curSub = s;
       if (s && tocSub[s.id] && c && c.contains(s)) tocSub[s.id].classList.add('on');
     }
+    if (window.__tocMark) window.__tocMark((s && tocSub[s.id] && c && c.contains(s)) ? tocSub[s.id] : (c ? tocCh[c.id] : null));
   }
   addEventListener('scroll', function(){ if (!ticking){ ticking = true; requestAnimationFrame(spy); } }, {passive:true});
   spy();
@@ -2911,6 +2991,7 @@ print(logit.llf, logit.aic)          # 로그 우도, AIC
     q.classList.add('done');
     $$('.opt', q).forEach(function(o){ if (+o.dataset.i === ans) o.classList.add('right'); });
     if (pick !== ans) b.classList.add('wrong');
+    q.classList.add(pick === ans ? 'got' : 'miss');
   });
   $$('.q').forEach(function(q){
     var t = document.createElement('button'); t.type = 'button'; t.className = 'ans-toggle'; t.textContent = '정답만 보기';
@@ -2949,7 +3030,6 @@ print(logit.llf, logit.aic)          # 로그 우도, AIC
     body.classList.toggle('pick-mode', !all);
     body.classList.toggle('no-ans', !withAns);
     fillCover(ids);
-    revs.forEach(function(el){ el.classList.add('in'); });
     var t = document.title;
     if (!all && ids.length === 1) document.title = t.replace(' 교본', '') + ' - ' + $('#' + ids[0]).dataset.title;
     modal.hidden = true;
@@ -2967,7 +3047,6 @@ print(logit.llf, logit.aic)          # 로그 우도, AIC
     body.classList.remove('pick-mode', 'no-ans'); chs.forEach(function(c){ c.classList.remove('pr'); });
     fillCover(null);
   });
-  addEventListener('beforeprint', function(){ revs.forEach(function(el){ el.classList.add('in'); }); });
   /* 브라우저 메뉴(Ctrl+P)로 바로 인쇄해도 표지 목록이 채워지도록 */
   fillCover(null);
 

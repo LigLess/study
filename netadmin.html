@@ -85,7 +85,10 @@ html{scrollbar-color:var(--line) transparent}
 
 /* chapter */
 .chapter{padding-top:96px}
-.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:2px solid var(--text);position:relative}
+.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:1px solid var(--line);position:relative}
+.ch-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--text);transform-origin:0 50%}
+.js .ch-head::after{transform:scaleX(0);transition:transform 900ms var(--ease-io)}
+.js .ch-head.on::after{transform:none}
 .ch-head h2{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.025em;font-weight:800}
 .ch-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:14px;font-size:15px;color:var(--text-2)}
 .ch-meta .ch-n{font-variant-numeric:tabular-nums}
@@ -169,6 +172,53 @@ td code{white-space:nowrap}
 
 .end{margin-top:120px;padding-top:28px;border-top:1px solid var(--line);color:var(--text-2);font-size:15px}
 
+
+/* ===== motion ===== */
+/* 첫 화면: 제목 → 설명 → 버튼 순서로, 오른쪽 그림은 살짝 늦게 */
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(28px)}}
+.js .hero-text>*{animation:rise 640ms var(--ease-out) both}
+.js .hero-text>:nth-child(2){animation-delay:80ms}
+.js .hero-text>:nth-child(3){animation-delay:150ms}
+.js .hero-text>:nth-child(4){animation-delay:220ms}
+.js .hero-fig{animation:slideIn 800ms var(--ease-out) 200ms both}
+
+/* 순서 목록 → 단계 경로: 선이 위에서 아래로 그어지고 번호가 차례로 채워짐 */
+.ch-body ol.steps{list-style:none;padding-left:0;counter-reset:st;position:relative}
+.ch-body ol.steps::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.ch-body ol.steps::after{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;background:var(--accent);transform-origin:50% 0}
+.ch-body ol.steps>li{counter-increment:st;position:relative;padding-left:44px;margin:0 0 12px;min-height:28px}
+.ch-body ol.steps>li::before{content:counter(st);position:absolute;left:0;top:.1em;width:28px;height:28px;border-radius:50%;box-sizing:border-box;
+  display:grid;place-items:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;
+  background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent);z-index:1}
+.js .ch-body ol.steps::after{transform:scaleY(0);transition:transform 1100ms var(--ease-io)}
+.js .ch-body ol.steps.on::after{transform:none}
+.js .ch-body ol.steps>li::before{background:var(--bg);color:var(--text-2);border-color:var(--line);
+  transition:background-color 260ms var(--ease-out),color 260ms var(--ease-out),border-color 260ms var(--ease-out);
+  transition-delay:calc(var(--i) * 140ms + 120ms)}
+.js .ch-body ol.steps.on>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* 목차: 지금 읽는 위치를 따라 움직이는 막대 */
+.toc{position:relative}
+.toc-mark{position:absolute;left:0;top:0;width:2px;height:1px;background:var(--accent);transform-origin:0 0;opacity:0;pointer-events:none;
+  transition:transform 320ms var(--ease-io),opacity 200ms var(--ease-out)}
+
+/* 문제: 정답은 왼쪽부터 채워지고 체크가 그려짐, 오답은 짧게 흔들림, 해설은 아래에서 올라옴 */
+.opt{position:relative;overflow:hidden}
+.opt>span{position:relative}
+.opt::before{content:"";position:absolute;inset:0;background:var(--ok-bg);transform:scaleX(0);transform-origin:0 50%;transition:transform 420ms var(--ease-out)}
+.opt.right::before{transform:none}
+.opt.right{background:#fff}
+.opt.wrong{animation:shake 320ms var(--ease-out)}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.opt.right .n{color:var(--ok);font-weight:700}
+.q.done .ans{animation:rise 360ms var(--ease-out) 120ms both}
+.ans-ok{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.ans-ok path{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.q.got .ans-ok path{animation:draw 420ms var(--ease-out) 180ms forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.q:not(.got) .ans-ok{display:none}
+
 /* modal */
 .modal[hidden]{display:none}
 .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}
@@ -230,6 +280,10 @@ td code{white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none;transition:none}
+  .js .ch-body ol.steps>li::before{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);transition:none}
+  .opt::before,.toc-mark{transition:none}
+  .ans-ok path{stroke-dashoffset:0}
   *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important}
   .sidebar{transition:none}
 }
@@ -242,6 +296,12 @@ td code{white-space:nowrap}
   html,body{background:#fff;font-size:10pt;line-height:1.62;scroll-behavior:auto}
   .topbar,.progress,.sidebar,.hero,.ch-pdf,.modal,.fig-ctrl,.ans-toggle,.no-print,.end{display:none !important}
   .layout{display:block;padding:0;max-width:none}
+  .js .ch-head::after,.js .ch-body ol.steps::after{transform:none !important}
+  .js .ch-body ol.steps>li::before{background:var(--accent) !important;color:var(--accent-ink) !important;border-color:var(--accent) !important}
+  .ch-body ol.steps::before,.ch-body ol.steps::after{display:none}
+  .ch-body ol.steps>li{padding-left:9mm}
+  .ch-body ol.steps>li::before{width:6mm;height:6mm;font-size:8.5pt}
+  .opt::before,.toc-mark,.ans-ok{display:none !important}
   .content{max-width:none;padding:0}
   body.pick-mode .chapter:not(.pr){display:none !important}
 
@@ -1037,37 +1097,37 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>네트워크 계층</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>전송 계층</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>세션 계층</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 3계층, 라우터가 동작한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 3계층, 라우터가 동작한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>데이터 링크 계층의 PDU는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>비트</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>프레임</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>패킷</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>세그먼트</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 프레임이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 프레임이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>무선 LAN에서 사용하는 매체 접근 방식은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>CSMA/CD</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>CSMA/CA</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>토큰 패싱</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>폴링</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 충돌 회피 방식이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 충돌 회피 방식이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>노드 6개를 메시형으로 연결할 때 필요한 회선 수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>6</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>12</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>15</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>30</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 6 × 5 / 2 = 15.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 6 × 5 / 2 = 15.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>1000Base-T에서 T가 의미하는 것은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>광섬유</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>동축 케이블</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>꼬임쌍선</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>무선</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> Twisted pair.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> Twisted pair.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>UTP 케이블의 일반적인 최대 전송 거리는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>50m</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>100m</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>185m</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>500m</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 100m다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 100m다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1405,43 +1465,43 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>B클래스, 사설</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>B클래스, 공인</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>C클래스, 사설</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 172.16 ~ 172.31은 B클래스 사설 대역이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 172.16 ~ 172.31은 B클래스 사설 대역이다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>192.168.10.70/26의 브로드캐스트 주소는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>192.168.10.63</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>192.168.10.64</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>192.168.10.127</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>192.168.10.255</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 블록 64 → 64 ~ 127.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 블록 64 → 64 ~ 127.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>255.255.255.240 서브넷에서 사용 가능한 호스트 수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>14</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>16</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>30</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>62</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 16 − 2 = 14.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 16 − 2 = 14.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>IP 주소로 MAC 주소를 알아내는 프로토콜은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>RARP</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ARP</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>ICMP</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>DHCP</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> ARP다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> ARP다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>원격 데스크톱(RDP)의 기본 포트는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>22</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>23</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>3389</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>445</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> 3389다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> 3389다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>IPv6에 없는 주소 유형은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>유니캐스트</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>멀티캐스트</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>애니캐스트</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>브로드캐스트</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 멀티캐스트가 대신한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 멀티캐스트가 대신한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>tracert(traceroute)가 경로를 알아내는 데 이용하는 ICMP 메시지는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Echo Reply</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Time Exceeded</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Redirect</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Source Quench</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> TTL을 1씩 늘리며 Time Exceeded를 받는다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> TTL을 1씩 늘리며 Time Exceeded를 받는다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1716,43 +1776,43 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Active Directory</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Hyper-V</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>WSUS</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> AD DS다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> AD DS다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>그룹 정책을 적용하는 단위로 도메인 안에서 만드는 관리 컨테이너는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>포리스트</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>OU</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>사이트</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>스코프</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 조직 구성 단위다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 조직 구성 단위다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>사용자에게 NTFS '읽기 허용'과 그룹을 통해 '읽기 거부'가 동시에 있으면?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>읽기 가능</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>읽기 불가</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>관리자만 결정</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>먼저 설정한 것 적용</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 거부가 우선한다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 거부가 우선한다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>공유 권한은 '모든 권한', NTFS 권한은 '읽기'일 때 네트워크로 접근한 사용자의 실제 권한은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>모든 권한</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>읽기</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>수정</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>접근 불가</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 둘 중 더 제한적인 권한이 적용된다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 둘 중 더 제한적인 권한이 적용된다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>디스크 3개 이상으로 패리티를 분산 저장해 1개 고장을 견디는 RAID는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>RAID 0</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>RAID 1</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>RAID 5</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>RAID 10</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> RAID 5다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> RAID 5다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>DNS 캐시를 비우는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>ipconfig /release</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>ipconfig /flushdns</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>nslookup /clear</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>netstat -r</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> flushdns다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> flushdns다.</p></div></li>
 <li class="q" data-ans="3"><div class="q-text"><p>공유 이름 끝에 붙여 네트워크 목록에서 숨기는 문자는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span><h1></h1></span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>%</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>$</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>@</span></button></li>
-</ol><div class="ans"><p><b>정답 ③</b> C$ 같은 숨김 공유다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ③</b> C$ 같은 숨김 공유다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -1943,25 +2003,25 @@ button.mf{cursor:pointer}
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>/etc/passwd</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>/etc/fstab</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>/var/log/messages</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 암호는 /etc/shadow에 저장된다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 암호는 /etc/shadow에 저장된다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>chmod 754 파일의 '그룹' 권한은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>rwx</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>r-x</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>r--</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>-wx</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 5 = r(4) + x(1).</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 5 = r(4) + x(1).</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>Windows와 리눅스 사이에서 파일·프린터를 공유하는 서비스는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>NFS</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Samba</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>BIND</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Postfix</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> Samba다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> Samba다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>실행 중인 프로세스를 강제 종료하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>ps -ef</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>kill -9 PID</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>top</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>nice</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> SIGKILL(9) 신호를 보낸다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> SIGKILL(9) 신호를 보낸다.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2157,37 +2217,37 @@ R1# show version                                 ! IOS 버전
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>스위치</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>라우터</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>리피터</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 브로드캐스트 도메인은 라우터나 VLAN으로 나눈다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 브로드캐스트 도메인은 라우터나 VLAN으로 나눈다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>프레임 전체를 저장하고 오류를 검사한 뒤 전달하는 스위칭 방식은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>Cut-Through</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>Store-and-Forward</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>Fragment-Free</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>Flooding</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 정확하지만 지연이 있다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 정확하지만 지연이 있다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>라우터 특권 모드 암호를 암호화해서 저장하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>enable password</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>enable secret</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>password cisco</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>service password</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> enable secret이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> enable secret이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>라우터 인터페이스를 활성화하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>shutdown</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>no shutdown</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>enable</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>interface up</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> no shutdown이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> no shutdown이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>RIP의 최대 홉 수는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>10</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>15</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>16</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>255</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 16이면 도달 불가로 본다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 16이면 도달 불가로 본다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>텔넷 접속 후 3분 동안 입력이 없으면 세션을 끊는 설정이 들어가는 곳은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>interface 설정 모드</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>line vty 설정 모드</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>router 설정 모드</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>사용자 모드</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> line vty 0 4 → exec-timeout 3 0.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> line vty 0 4 → exec-timeout 3 0.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2341,19 +2401,19 @@ R1# show version                                 ! IOS 버전
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>주황흰</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>파랑</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>갈색흰</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 주흰-주-초흰-파-파흰-초-갈흰-갈.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 주흰-주-초흰-파-파흰-초-갈흰-갈.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>PC와 PC를 스위치 없이 직접 연결할 때 사용하는 케이블은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>다이렉트</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>크로스오버</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>롤오버(콘솔)</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>동축</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 같은 계열 장비끼리는 크로스.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 같은 계열 장비끼리는 크로스.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>라우터 설정을 NVRAM에 저장하는 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>show running-config</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>copy running-config startup-config</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>write erase</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>reload</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 줄여서 copy r s 또는 write memory.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 줄여서 copy r s 또는 write memory.</p></div></li>
 </ol>
   </div>
 </section>
@@ -2371,61 +2431,61 @@ R1# show version                                 ! IOS 버전
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>압축</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>코드 변환</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>경로 선택</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 경로 선택은 네트워크 계층.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 경로 선택은 네트워크 계층.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>신뢰성보다 속도가 중요한 실시간 스트리밍에 주로 쓰는 전송 프로토콜은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>TCP</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>UDP</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>ICMP</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>ARP</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> UDP다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> UDP다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>DHCP 서버가 사용하는 포트는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>UDP 53</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>UDP 67</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>TCP 80</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>UDP 69</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 클라이언트는 68.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 클라이언트는 68.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>B클래스 기본 서브넷 마스크는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>255.0.0.0</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>255.255.0.0</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>255.255.255.0</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>255.255.255.255</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> /16.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> /16.</p></div></li>
 <li class="q" data-ans="1"><div class="q-text"><p>10.10.10.0/29 네트워크에서 사용 가능한 마지막 호스트 주소는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>10.10.10.6</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>10.10.10.7</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>10.10.10.8</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>10.10.10.14</span></button></li>
-</ol><div class="ans"><p><b>정답 ①</b> 블록 8 → 0 ~ 7, 브로드캐스트 7.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ①</b> 블록 8 → 0 ~ 7, 브로드캐스트 7.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>그룹 정책을 즉시 적용하는 Windows 명령은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>gpresult</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>gpupdate /force</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>netsh</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>dcpromo</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> gpupdate /force.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> gpupdate /force.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>디스크 2개에 같은 데이터를 기록하는 RAID는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>RAID 0</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>RAID 1</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>RAID 5</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>RAID 6</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> 미러링.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> 미러링.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>물리적 위치와 관계없이 논리적으로 네트워크를 분리하는 기술은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>NAT</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>VLAN</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>STP</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>DHCP</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> VLAN이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> VLAN이다.</p></div></li>
 <li class="q" data-ans="2"><div class="q-text"><p>거리 벡터 방식으로 홉 수를 메트릭으로 쓰는 라우팅 프로토콜은?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>OSPF</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>RIP</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>BGP</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>IS-IS</span></button></li>
-</ol><div class="ans"><p><b>정답 ②</b> RIP다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ②</b> RIP다.</p></div></li>
 <li class="q" data-ans="4"><div class="q-text"><p>서로 다른 프로토콜을 쓰는 네트워크를 연결하는 장비는?</p></div><ol class="opts">
 <li><button type="button" class="opt" data-i="1"><span class="n">①</span><span>리피터</span></button></li>
 <li><button type="button" class="opt" data-i="2"><span class="n">②</span><span>허브</span></button></li>
 <li><button type="button" class="opt" data-i="3"><span class="n">③</span><span>브리지</span></button></li>
 <li><button type="button" class="opt" data-i="4"><span class="n">④</span><span>게이트웨이</span></button></li>
-</ol><div class="ans"><p><b>정답 ④</b> 게이트웨이다.</p></div></li>
+</ol><div class="ans"><p><svg class="ans-ok" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg><b>정답 ④</b> 게이트웨이다.</p></div></li>
 </ol>
 
 <aside class="box box-tip">
@@ -2485,6 +2545,25 @@ R1# show version                                 ! IOS 버전
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
   var body = document.body;
 
+
+  /* ---- motion: 단원 제목 밑줄 긋기, 순서 목록을 단계 경로로, 목차 위치 표시 ---- */
+  var seen = function(els, cls, th){
+    if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add(cls); }); return; }
+    var o = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add(cls); o.unobserve(e.target); } }); }, {threshold: th || .2, rootMargin:'0px 0px -10% 0px'});
+    els.forEach(function(e){ o.observe(e); });
+  };
+  var steps = $$('.ch-body > ol:not(.quiz), .ch-body > .keep + ol:not(.quiz)').filter(function(o){ return o.children.length >= 3; });
+  steps.forEach(function(o){ o.classList.add('steps'); Array.prototype.forEach.call(o.children, function(li, i){ li.style.setProperty('--i', i); }); });
+  seen(steps, 'on', .3);
+  seen($$('.ch-head'), 'on', .6);
+  var mark = document.createElement('span'); mark.className = 'toc-mark'; mark.setAttribute('aria-hidden', 'true');
+  var tocBox = $('.toc'); if (tocBox) tocBox.appendChild(mark);
+  window.__tocMark = function(a){
+    if (!a || !tocBox) { mark.style.opacity = 0; return; }
+    var r = a.getBoundingClientRect(), br = tocBox.getBoundingClientRect();
+    mark.style.opacity = 1;
+    mark.style.transform = 'translateY(' + (r.top - br.top) + 'px) scaleY(' + r.height + ')';
+  };
   /* ---- progress bar + toc spy ---- */
   var bar = $('.progress i');
   var chs = $$('.chapter');
@@ -2509,6 +2588,7 @@ R1# show version                                 ! IOS 버전
       curSub = s;
       if (s && tocSub[s.id] && c && c.contains(s)) tocSub[s.id].classList.add('on');
     }
+    if (window.__tocMark) window.__tocMark((s && tocSub[s.id] && c && c.contains(s)) ? tocSub[s.id] : (c ? tocCh[c.id] : null));
   }
   addEventListener('scroll', function(){ if (!ticking){ ticking = true; requestAnimationFrame(spy); } }, {passive:true});
   spy();
@@ -2529,6 +2609,7 @@ R1# show version                                 ! IOS 버전
     q.classList.add('done');
     $$('.opt', q).forEach(function(o){ if (+o.dataset.i === ans) o.classList.add('right'); });
     if (pick !== ans) b.classList.add('wrong');
+    q.classList.add(pick === ans ? 'got' : 'miss');
   });
   $$('.q').forEach(function(q){
     var t = document.createElement('button'); t.type = 'button'; t.className = 'ans-toggle'; t.textContent = '정답만 보기';
@@ -2567,7 +2648,6 @@ R1# show version                                 ! IOS 버전
     body.classList.toggle('pick-mode', !all);
     body.classList.toggle('no-ans', !withAns);
     fillCover(ids);
-    revs.forEach(function(el){ el.classList.add('in'); });
     var t = document.title;
     if (!all && ids.length === 1) document.title = t.replace(' 교본', '') + ' - ' + $('#' + ids[0]).dataset.title;
     modal.hidden = true;
@@ -2585,7 +2665,6 @@ R1# show version                                 ! IOS 버전
     body.classList.remove('pick-mode', 'no-ans'); chs.forEach(function(c){ c.classList.remove('pr'); });
     fillCover(null);
   });
-  addEventListener('beforeprint', function(){ revs.forEach(function(el){ el.classList.add('in'); }); });
   /* 브라우저 메뉴(Ctrl+P)로 바로 인쇄해도 표지 목록이 채워지도록 */
   fillCover(null);
 
