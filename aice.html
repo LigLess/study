@@ -36,7 +36,7 @@ html{scrollbar-color:var(--line) transparent}
 
 /* top bar */
 .topbar{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
-.topbar-in{max-width:1480px;margin:0 auto;height:var(--top);display:flex;align-items:center;gap:28px;padding:0 24px}
+.topbar-in{max-width:none;margin:0;height:var(--top);display:flex;align-items:center;gap:28px;padding:0 clamp(16px,2.4vw,44px)}
 .brand{color:var(--text);text-decoration:none;font-size:16px;white-space:nowrap}
 .brand b{font-weight:700;margin-left:4px}
 .guides{display:flex;gap:22px;margin-left:auto}
@@ -58,7 +58,7 @@ html{scrollbar-color:var(--line) transparent}
 
 /* hero: solid accent plane */
 .hero{background:var(--accent);color:#fff}
-.hero-in{max-width:1480px;margin:0 auto;padding:56px 24px 60px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:center}
+.hero-in{max-width:none;margin:0;padding:56px clamp(16px,2.4vw,44px) 60px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:center}
 .hero h1{font-size:clamp(34px,4.2vw,60px);letter-spacing:-.03em;line-height:1.12;font-weight:800}
 .hero-tag{font-size:clamp(17px,1.4vw,20px);margin:18px 0 0;max-width:30em;color:rgba(255,255,255,.9);line-height:1.6}
 .hero-meta{margin:14px 0 0;font-size:15px;color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums}
@@ -66,7 +66,7 @@ html{scrollbar-color:var(--line) transparent}
 .hero-fig svg{display:block;width:100%;height:auto}
 
 /* layout */
-.layout{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;padding:0 24px}
+.layout{max-width:none;margin:0;display:grid;grid-template-columns:clamp(240px,15vw,290px) minmax(0,1fr);gap:clamp(32px,3vw,56px);padding:0 clamp(16px,2.4vw,44px)}
 .sidebar{position:relative}
 .sidebar-in{position:sticky;top:calc(var(--top) + 0px);max-height:calc(100vh - var(--top));overflow:auto;padding:40px 8px 48px 0;scrollbar-width:thin}
 .toc-title{font-size:14px;color:var(--text-2);margin:0 0 12px}
@@ -81,7 +81,7 @@ html{scrollbar-color:var(--line) transparent}
 .toc a.on{background:var(--accent-2);color:var(--text)}
 @media (hover:hover) and (pointer:fine){ .toc a:hover{background:var(--surface)} }
 
-.content{min-width:0;max-width:1060px;padding:0 0 120px}
+.content{min-width:0;max-width:none;padding:0 0 120px}
 
 /* chapter */
 .chapter{padding-top:96px}
