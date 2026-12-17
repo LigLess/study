@@ -11,32 +11,33 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--font);color:var(--text);background:#fff;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;line-height:1.7}
 :focus-visible{outline:2px solid var(--text);outline-offset:3px}
-.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
-header{padding:120px 0 96px}
-h1{font-size:clamp(44px,7vw,96px);letter-spacing:-.04em;line-height:1.08;margin:0;font-weight:800;text-wrap:balance}
-.lead{font-size:clamp(18px,1.8vw,22px);color:var(--text-2);max-width:32em;margin:28px 0 0}
-.grp{margin:0 0 96px}
+.wrap{max-width:1480px;margin:0 auto;padding:0 24px}
+header{padding:72px 0 56px}
+h1{font-size:clamp(36px,5vw,64px);letter-spacing:-.03em;line-height:1.1;margin:0;font-weight:800;text-wrap:balance}
+.lead{font-size:clamp(17px,1.5vw,20px);color:var(--text);max-width:40em;margin:18px 0 0}
+.grp{margin:0 0 72px}
 .grp h2{font-size:clamp(26px,3vw,34px);letter-spacing:-.02em;margin:0;font-weight:800}
 .gd{color:var(--text-2);margin:6px 0 20px;font-size:16px}
 ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--text)}
 li{border-bottom:1px solid var(--line)}
-a.row{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:32px;align-items:center;padding:28px 0;color:inherit;text-decoration:none}
-.sw{width:96px;height:96px;border-radius:4px;display:grid;place-items:end start;padding:12px;color:#fff;font-weight:700;font-size:15px;
+a.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:24px;align-items:center;padding:20px 0;color:inherit;text-decoration:none}
+.sw{width:64px;height:64px;border-radius:3px;display:grid;place-items:end start;padding:8px;color:#fff;font-weight:700;font-size:13px;
   transform-origin:left center;transition:transform 260ms var(--ease-out)}
-.row h3{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.02em;margin:0;line-height:1.2}
-.row p{margin:8px 0 0;color:var(--text-2);font-size:17px;max-width:36em}
+.row h3{font-size:clamp(20px,2vw,26px);letter-spacing:-.02em;margin:0;line-height:1.2}
+.row p{margin:4px 0 0;color:var(--text-2);font-size:16px;max-width:60em}
 .go{font-weight:600;font-size:16px;white-space:nowrap;display:flex;align-items:center;gap:10px}
 .go svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;transition:transform 220ms var(--ease-out)}
 @media (hover:hover) and (pointer:fine){ a.row:hover .sw{transform:scaleX(1.12)} a.row:hover .go svg{transform:translateX(5px)} }
 a.row:active .go svg{transform:translateX(2px)}
-.note{padding:64px 0 120px;color:var(--text-2);font-size:15px;max-width:44em}
+.note{padding:24px 0 96px;color:var(--text-2);font-size:15px;max-width:44em}
 .note b{color:var(--text)}
 .js .in{opacity:0;transform:translateY(18px);transition:opacity 520ms var(--ease-out),transform 520ms var(--ease-out)}
 .js .in.on{opacity:1;transform:none}
 @media (max-width:640px){
-  header{padding:72px 0 56px}
-  a.row{grid-template-columns:56px minmax(0,1fr);gap:18px;padding:28px 0}
-  .sw{width:56px;height:56px;font-size:12px;padding:8px}
+  header{padding:48px 0 40px}
+  .wrap{padding:0 16px}
+  a.row{grid-template-columns:48px minmax(0,1fr);gap:14px;padding:18px 0}
+  .sw{width:48px;height:48px;font-size:11px;padding:6px}
   .go{grid-column:2;font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){ .js .in{transform:none;transition:opacity 200ms linear} .sw,.go svg{transition:none} }
@@ -115,7 +116,7 @@ a.row:active .go svg{transform:translateX(2px)}
       <span><h3>디지털포렌식전문가 1급</h3><p>서술형·실습형 상위 등급. NTFS 심화와 윈도우 행위 분석, 증거법 판례, 네트워크·DB·모바일·침해사고 선택 과목.</p></span>
       <span class="go">읽기<svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></a></li>
 </ol></section>
-  <p class="note in"><b>PDF로 저장하는 법</b> — 각 교본 위쪽의 <b>PDF로 저장</b>을 눌러 단원을 고르거나, 단원 제목 아래 <b>이 장만 PDF로</b>를 누른다. 인쇄 창에서 대상을 <b>PDF로 저장</b>, 용지를 A4로 고르면 된다. 2026년 11월 기준으로 정리했으며, 시험 일정과 응시료는 접수 전 공식 사이트에서 다시 확인하자.</p>
+  <p class="note in"><b>PDF로 저장하는 법.</b> 각 교본 위쪽의 <b>PDF로 저장</b>을 눌러 단원을 고르거나, 단원 제목 아래 <b>이 장만 PDF로</b>를 누른다. 인쇄 창에서 대상을 <b>PDF로 저장</b>, 용지를 A4로 고르면 된다. 2026년 11월 기준으로 정리했으며, 시험 일정과 응시료는 접수 전 공식 사이트에서 다시 확인하자.</p>
 </div>
 <script>
 (function(){var els=document.querySelectorAll('.in');els.forEach(function(e,i){setTimeout(function(){e.classList.add('on')},80+i*80)});})();

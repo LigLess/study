@@ -3,15 +3,6 @@
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
   var body = document.body;
 
-  /* ---- reveal on scroll ---- */
-  var revs = $$('.reveal');
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function(es){
-      es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, {rootMargin:'0px 0px -8% 0px'});
-    revs.forEach(function(el){ io.observe(el); });
-  } else revs.forEach(function(el){ el.classList.add('in'); });
-
   /* ---- progress bar + toc spy ---- */
   var bar = $('.progress i');
   var chs = $$('.chapter');

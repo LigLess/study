@@ -104,7 +104,7 @@ finally:
 | `ArrayIndexOutOfBoundsException` | 배열 범위 초과 |
 | `NumberFormatException` | 숫자로 바꿀 수 없는 문자열 |
 | `ClassCastException` | 잘못된 형 변환 |
-| `FileNotFoundException`, `IOException` | 파일 없음, 입출력 오류 (**검사 예외** — 반드시 처리) |
+| `FileNotFoundException`, `IOException` | 파일 없음, 입출력 오류 (**검사 예외**: 반드시 처리) |
 
 :::quiz
 Q. C 언어에서 `int a = 7, b = 2; printf("%d", a / b * b + a % b);`의 출력은?

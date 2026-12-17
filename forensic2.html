@@ -36,14 +36,14 @@ html{scrollbar-color:var(--line) transparent}
 
 /* top bar */
 .topbar{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
-.topbar-in{max-width:1320px;margin:0 auto;height:var(--top);display:flex;align-items:center;gap:28px;padding:0 28px}
+.topbar-in{max-width:1480px;margin:0 auto;height:var(--top);display:flex;align-items:center;gap:28px;padding:0 24px}
 .brand{color:var(--text);text-decoration:none;font-size:16px;white-space:nowrap}
 .brand b{font-weight:700;margin-left:4px}
 .guides{display:flex;gap:22px;margin-left:auto}
 .guides a{color:var(--text-2);text-decoration:none;font-size:15px;padding:6px 0;border-bottom:2px solid transparent}
 .guides a[aria-current]{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
 .toc-toggle{display:none}
-.btn{font:inherit;font-size:15px;font-weight:600;border-radius:999px;padding:10px 20px;cursor:pointer;border:1px solid transparent;
+.btn{font:inherit;font-size:15px;font-weight:600;border-radius:3px;padding:10px 18px;cursor:pointer;border:1px solid transparent;
   text-decoration:none;display:inline-flex;align-items:center;gap:8px;line-height:1.2;
   transition:transform 160ms var(--ease-out),background-color 160ms var(--ease-out)}
 .btn:active{transform:scale(.97)}
@@ -58,45 +58,44 @@ html{scrollbar-color:var(--line) transparent}
 
 /* hero: solid accent plane */
 .hero{background:var(--accent);color:#fff}
-.hero-in{max-width:1320px;margin:0 auto;padding:96px 28px 104px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:56px;align-items:center}
-.hero h1{font-size:clamp(40px,5.4vw,76px);letter-spacing:-.035em;line-height:1.08;font-weight:800}
-.hero-tag{font-size:clamp(18px,1.6vw,22px);margin:24px 0 0;max-width:30em;color:rgba(255,255,255,.9);line-height:1.6}
-.hero-stats{display:flex;gap:44px;margin:48px 0 0;padding:0}
-.hero-stats div{margin:0}
-.hero-stats dt{font-size:14px;color:rgba(255,255,255,.75)}
-.hero-stats dd{margin:2px 0 0;font-size:40px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
-.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:44px}
+.hero-in{max-width:1480px;margin:0 auto;padding:56px 24px 60px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:center}
+.hero h1{font-size:clamp(34px,4.2vw,60px);letter-spacing:-.03em;line-height:1.12;font-weight:800}
+.hero-tag{font-size:clamp(17px,1.4vw,20px);margin:18px 0 0;max-width:30em;color:rgba(255,255,255,.9);line-height:1.6}
+.hero-meta{margin:14px 0 0;font-size:15px;color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
 .hero-fig svg{display:block;width:100%;height:auto}
 
 /* layout */
-.layout{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:290px minmax(0,1fr);gap:64px;padding:0 28px}
+.layout{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;padding:0 24px}
 .sidebar{position:relative}
-.sidebar-in{position:sticky;top:calc(var(--top) + 0px);max-height:calc(100vh - var(--top));overflow:auto;padding:48px 8px 48px 0;scrollbar-width:thin}
+.sidebar-in{position:sticky;top:calc(var(--top) + 0px);max-height:calc(100vh - var(--top));overflow:auto;padding:40px 8px 48px 0;scrollbar-width:thin}
 .toc-title{font-size:14px;color:var(--text-2);margin:0 0 12px}
 .toc,.toc ol{list-style:none;margin:0;padding:0}
 .toc>li{margin:0 0 4px}
-.toc-ch{display:block;color:var(--text);text-decoration:none;font-size:15px;font-weight:600;padding:8px 10px;border-radius:4px;line-height:1.4}
-.toc-g{display:block;font-size:13px;font-weight:500;color:var(--text-2)}
+.toc-ch{display:block;color:var(--text);text-decoration:none;font-size:15px;font-weight:600;padding:6px 10px;border-radius:3px;line-height:1.4}
+.toc-grp{font-size:13px;font-weight:600;color:var(--text-2);margin:18px 10px 4px}
+.toc-grp:first-child{margin-top:0}
 .toc ol{display:none;padding:2px 0 8px 10px}
 .toc li.open>ol{display:block}
 .toc ol a{display:block;color:var(--text-2);text-decoration:none;font-size:14px;padding:4px 10px;line-height:1.45;border-radius:4px}
 .toc a.on{background:var(--accent-2);color:var(--text)}
 @media (hover:hover) and (pointer:fine){ .toc a:hover{background:var(--surface)} }
 
-.content{min-width:0;max-width:800px;padding:0 0 120px}
+.content{min-width:0;max-width:1060px;padding:0 0 120px}
 
 /* chapter */
-.chapter{padding-top:120px}
-.ch-head{padding-bottom:36px;margin-bottom:44px;border-bottom:1px solid var(--line);position:relative}
-.ch-group{margin:0 0 12px;font-size:16px;color:var(--accent);font-weight:600}
-.ch-head h2{font-size:clamp(32px,4vw,50px);letter-spacing:-.03em;font-weight:800}
-.ch-pdf{margin-top:22px;font:inherit;font-size:14px;color:var(--text-2);background:var(--surface);border:0;border-radius:999px;padding:7px 14px 7px 11px;
+.chapter{padding-top:96px}
+.ch-head{padding-bottom:24px;margin-bottom:40px;border-bottom:2px solid var(--text);position:relative}
+.ch-head h2{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.025em;font-weight:800}
+.ch-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:14px;font-size:15px;color:var(--text-2)}
+.ch-meta .ch-n{font-variant-numeric:tabular-nums}
+.ch-pdf{margin-left:auto;font:inherit;font-size:14px;color:var(--text-2);background:transparent;border:1px solid var(--line);border-radius:3px;padding:5px 12px 5px 9px;
   display:inline-flex;align-items:center;gap:7px;cursor:pointer;transition:transform 160ms var(--ease-out),background-color 160ms var(--ease-out)}
 .ch-pdf svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
 .ch-pdf:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){ .ch-pdf:hover{background:var(--surface-2);color:var(--text)} }
 
-.ch-body h3{font-size:28px;letter-spacing:-.02em;font-weight:750;margin:80px 0 20px}
+.ch-body h3{font-size:26px;letter-spacing:-.02em;font-weight:750;margin:64px 0 18px}
 .ch-body h3:first-child{margin-top:0}
 .ch-body h4{font-size:20px;font-weight:700;margin:44px 0 12px;letter-spacing:-.01em}
 .ch-body p{margin:0 0 16px}
@@ -108,7 +107,7 @@ html{scrollbar-color:var(--line) transparent}
 
 /* inline code & blocks */
 code{font-family:var(--mono);font-size:.88em;background:var(--surface);padding:.12em .4em;border-radius:3px}
-pre{background:var(--code-bg);color:var(--code-text);border-radius:6px;padding:18px 20px;overflow:auto;margin:0 0 20px;line-height:1.6;font-size:14.5px}
+pre{background:var(--code-bg);color:var(--code-text);border-radius:3px;padding:18px 20px;overflow:auto;margin:0 0 20px;line-height:1.6;font-size:14.5px}
 pre code{background:none;padding:0;font-size:inherit;color:inherit;white-space:pre}
 
 /* tables */
@@ -119,8 +118,8 @@ thead th{background:var(--surface);font-weight:650;border-bottom:1px solid var(-
 td code{white-space:nowrap}
 
 /* boxes */
-.box{margin:28px 0;padding:22px 24px 8px;background:var(--surface);border-radius:6px}
-.box-t{font-weight:700;margin:0 0 8px !important;font-size:16px}
+.box{margin:28px 0;padding:20px 22px 6px;background:var(--surface);border-radius:3px}
+.box-t{font-weight:700;margin:0 0 6px !important;font-size:16px}
 .box-exam{background:var(--accent-2)}
 .box-exam .box-t{color:var(--accent)}
 .box-warn{background:#fdf3e4}
@@ -130,7 +129,7 @@ td code{white-space:nowrap}
 
 /* quiz */
 .quiz{list-style:none;padding:0 !important;margin:32px 0 !important;counter-reset:q}
-.q{counter-increment:q;margin:0 0 18px !important;padding:22px 24px;background:var(--surface);border-radius:6px}
+.q{counter-increment:q;margin:0 0 14px !important;padding:20px 22px;background:var(--surface);border-radius:3px}
 .q-text{font-weight:600}
 .q-text p:first-child::before{content:"문제 " counter(q) ". ";color:var(--accent);font-weight:700}
 .q-text p{margin:0 0 10px}
@@ -154,23 +153,21 @@ td code{white-space:nowrap}
 .ans-toggle{all:unset;cursor:pointer;font-size:14px;color:var(--text-2);margin-top:10px;display:inline-block;text-decoration:underline;text-underline-offset:3px}
 
 /* figures */
-.fig{margin:36px 0;padding:28px;background:var(--surface);border-radius:6px}
+.fig{margin:32px 0;padding:24px;background:var(--surface);border-radius:3px}
 .fig svg{display:block;width:100%;height:auto}
 .fig figcaption{font-size:15px;color:var(--text-2);margin-top:14px;line-height:1.6}
 .fig-ctrl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-.chip{font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer;
+.chip{font:inherit;font-size:14px;padding:6px 12px;border-radius:3px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer;
   transition:transform 140ms var(--ease-out),background-color 140ms var(--ease-out),color 140ms var(--ease-out)}
 .chip:active{transform:scale(.97)}
 .chip[aria-pressed="true"]{background:var(--text);color:#fff;border-color:var(--text)}
-.term{background:var(--code-bg);color:var(--code-text);font-family:var(--mono);font-size:14px;border-radius:6px;padding:16px 18px;line-height:1.65;min-height:3em;white-space:pre-wrap}
+.term{background:var(--code-bg);color:var(--code-text);font-family:var(--mono);font-size:14px;border-radius:3px;padding:16px 18px;line-height:1.65;min-height:3em;white-space:pre-wrap}
 .term .p{color:#7ee2a8}
 .term .d{color:var(--code-dim)}
 
 /* reveal */
-.js .reveal{opacity:0;transform:translateY(22px);transition:opacity 520ms var(--ease-out),transform 520ms var(--ease-out)}
-.js .reveal.in{opacity:1;transform:none}
 
-.end{margin-top:140px;padding-top:28px;border-top:1px solid var(--line);color:var(--text-2);font-size:15px}
+.end{margin-top:120px;padding-top:28px;border-top:1px solid var(--line);color:var(--text-2);font-size:15px}
 
 /* modal */
 .modal[hidden]{display:none}
@@ -207,33 +204,32 @@ td code{white-space:nowrap}
     transform:translateX(100%);visibility:hidden;transition:transform 260ms var(--ease-io),visibility 0s linear 260ms}
   body.toc-open .sidebar{transform:none;visibility:visible;transition:transform 260ms var(--ease-io),visibility 0s;box-shadow:-20px 0 40px rgba(0,0,0,.12)}
   .sidebar-in{position:static;max-height:100%;height:100%;padding:24px 20px}
-  .toc-toggle{display:inline-flex;font:inherit;font-size:15px;background:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;color:var(--text)}
+  .toc-toggle{display:inline-flex;font:inherit;font-size:15px;background:none;border:1px solid var(--line);border-radius:3px;padding:8px 16px;cursor:pointer;color:var(--text)}
   .guides{display:none}
   .topbar-in{gap:10px}
   .toc-toggle{margin-left:auto}
-  .content{max-width:760px;width:100%;margin:0 auto}
-  .hero-in{grid-template-columns:1fr;padding:72px 28px 80px}
+  .content{max-width:none;width:100%;margin:0}
+  .hero-in{grid-template-columns:1fr;padding:48px 24px 52px;gap:32px}
   .hero-fig{max-width:560px}
 }
 @media (max-width:600px){
   body{font-size:16px}
   .topbar-in{padding:0 16px}
-  .layout{padding:0 18px}
-  .hero-in{padding:56px 20px 64px;gap:40px}
-  .hero-stats{gap:28px}
-  .hero-stats dd{font-size:32px}
+  .layout{padding:0 16px}
+  .hero-in{padding:36px 16px 40px;gap:28px}
   .topbar .btn-solid{padding:8px 14px;font-size:14px}
-  .chapter{padding-top:88px}
-  .ch-body h3{font-size:24px;margin-top:64px}
-  .box,.q,.fig{padding-left:16px;padding-right:16px;margin-left:-4px;margin-right:-4px}
-  pre{font-size:13px;padding:14px;margin-left:-4px;margin-right:-4px}
+  .chapter{padding-top:72px}
+  .ch-body h3{font-size:23px;margin-top:52px}
+  .box,.q,.fig{padding-left:14px;padding-right:14px;margin-left:-16px;margin-right:-16px;border-radius:0}
+  pre{font-size:13px;padding:14px 16px;margin-left:-16px;margin-right:-16px;border-radius:0}
+  .ch-body ul,.ch-body ol{padding-left:1.2em}
+  .ch-pdf{margin-left:0}
   table{font-size:14.5px}
   th,td{padding:8px 9px}
   .switch{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .js .reveal{transform:none;transition:opacity 300ms linear}
   *,*::before,*::after{animation-duration:1ms !important;animation-iteration-count:1 !important}
   .sidebar{transition:none}
 }
@@ -247,7 +243,6 @@ td code{white-space:nowrap}
   .topbar,.progress,.sidebar,.hero,.ch-pdf,.modal,.fig-ctrl,.ans-toggle,.no-print,.end{display:none !important}
   .layout{display:block;padding:0;max-width:none}
   .content{max-width:none;padding:0}
-  .js .reveal{opacity:1 !important;transform:none !important}
   body.pick-mode .chapter:not(.pr){display:none !important}
 
   .print-cover{display:flex;flex-direction:column;justify-content:flex-start;min-height:250mm;break-after:page;padding-top:40mm}
@@ -260,7 +255,7 @@ td code{white-space:nowrap}
 
   .chapter{padding-top:0;break-before:page}
   .ch-head{padding-bottom:5mm;margin-bottom:7mm;break-after:avoid;break-inside:avoid}
-  .ch-group{font-size:10pt;margin-bottom:2mm}
+  .ch-meta{font-size:9.5pt;margin-top:2mm}
   .ch-head h2{font-size:22pt}
   .ch-body h3{font-size:15pt;margin:9mm 0 3mm;break-after:avoid;break-inside:avoid}
   .ch-body h4{font-size:12pt;margin:6mm 0 2mm;break-after:avoid;break-inside:avoid}
@@ -515,11 +510,7 @@ button.mf{cursor:pointer}
     <div class="hero-text">
       <h1>디지털포렌식전문가 2급</h1>
       <p class="hero-tag">디스크 구조를 헥스로 읽고, 흔적을 찾아, 법정에서 쓸 수 있는 증거로 만드는 법.</p>
-      <dl class="hero-stats">
-        <div><dt>단원</dt><dd>18</dd></div>
-        <div><dt>주제</dt><dd>79</dd></div>
-        <div><dt>확인 문제</dt><dd>87</dd></div>
-      </dl>
+      <p class="hero-meta">18개 단원, 주제 79개, 확인 문제 87개</p>
       <div class="hero-actions">
         <a class="btn btn-light" href="#ch0">처음부터 읽기</a>
         <button type="button" class="btn btn-line-light open-pdf">원하는 단원만 PDF로</button>
@@ -541,71 +532,80 @@ button.mf{cursor:pointer}
   <aside class="sidebar" id="toc" aria-label="목차">
     <div class="sidebar-in">
       <p class="toc-title">목차</p>
-      <ol class="toc"><li><a href="#ch0" class="toc-ch" data-ch="ch0"><span class="toc-g">자격증 소개</span>디지털포렌식전문가 2급은 어떤 자격증인가</a>
-<ol><li><a href="#s1">한 줄로 설명하면</a></li><li><a href="#s2">시험 한눈에</a></li><li><a href="#s3">따면 어디에 쓰나</a></li><li><a href="#s4">난이도와 준비 기간</a></li><li><a href="#s5">함께 보면 좋은 자격증 · 추천 순서</a></li><li><a href="#s6">더 자세한 정보는 여기서 확인</a></li><li><a href="#s7">자주 묻는 질문</a></li></ol>
+      <ol class="toc"><li class="toc-grp">자격증 소개</li>
+<li><a href="#ch0" class="toc-ch" data-ch="ch0">디지털포렌식전문가 2급은 어떤 자격증인가</a>
+<ol><li><a href="#s1">요약</a></li><li><a href="#s2">시험 정보</a></li><li><a href="#s3">어디에 쓰이나</a></li><li><a href="#s4">난이도와 준비 기간</a></li><li><a href="#s5">다음에 볼 자격증</a></li><li><a href="#s6">공식 사이트</a></li><li><a href="#s7">자주 묻는 질문</a></li></ol>
 </li>
-<li><a href="#ch1" class="toc-ch" data-ch="ch1"><span class="toc-g">시작하기</span>시험 구성과 공부 순서</a>
+<li class="toc-grp">시작하기</li>
+<li><a href="#ch1" class="toc-ch" data-ch="ch1">시험 구성과 공부 순서</a>
 <ol><li><a href="#s8">과목별 범위</a></li><li><a href="#s9">공부 순서</a></li></ol>
 </li>
-<li><a href="#ch2" class="toc-ch" data-ch="ch2"><span class="toc-g">1과목 컴퓨터 구조와 디지털 저장매체</span>데이터 표현과 컴퓨터 구조</a>
+<li class="toc-grp">1과목 컴퓨터 구조와 디지털 저장매체</li>
+<li><a href="#ch2" class="toc-ch" data-ch="ch2">데이터 표현과 컴퓨터 구조</a>
 <ol><li><a href="#s10">진법과 데이터 단위</a></li><li><a href="#s11">엔디언(Endian)</a></li><li><a href="#s12">문자 인코딩</a></li><li><a href="#s13">CPU와 메모리 계층</a></li><li><a href="#s14">부팅 과정</a></li></ol>
 </li>
-<li><a href="#ch3" class="toc-ch" data-ch="ch3"><span class="toc-g">1과목 컴퓨터 구조와 디지털 저장매체</span>디지털 저장매체</a>
+<li><a href="#ch3" class="toc-ch" data-ch="ch3">디지털 저장매체</a>
 <ol><li><a href="#s15">하드디스크(HDD) 구조</a></li><li><a href="#s16">숨겨진 영역: HPA와 DCO</a></li><li><a href="#s17">SSD와 플래시 메모리</a></li><li><a href="#s18">저장장치 인터페이스</a></li><li><a href="#s19">쓰기 방지 장치 (Write Blocker)</a></li></ol>
 </li>
-<li><a href="#ch4" class="toc-ch" data-ch="ch4"><span class="toc-g">2과목 파일시스템과 운영체제</span>파티션 구조: MBR과 GPT</a>
+<li class="toc-grp">2과목 파일시스템과 운영체제</li>
+<li><a href="#ch4" class="toc-ch" data-ch="ch4">파티션 구조: MBR과 GPT</a>
 <ol><li><a href="#s20">MBR (Master Boot Record)</a></li><li><a href="#s21">GPT (GUID Partition Table)</a></li><li><a href="#s22">볼륨 부트 레코드 (VBR)</a></li><li><a href="#s23">비할당 영역과 슬랙</a></li></ol>
 </li>
-<li><a href="#ch5" class="toc-ch" data-ch="ch5"><span class="toc-g">2과목 파일시스템과 운영체제</span>FAT 파일시스템</a>
+<li><a href="#ch5" class="toc-ch" data-ch="ch5">FAT 파일시스템</a>
 <ol><li><a href="#s24">FAT32 구조</a></li><li><a href="#s25">FAT 테이블</a></li><li><a href="#s26">디렉터리 엔트리 (32바이트)</a></li><li><a href="#s27">FAT에서 파일 삭제와 복구</a></li><li><a href="#s28">exFAT</a></li></ol>
 </li>
-<li><a href="#ch6" class="toc-ch" data-ch="ch6"><span class="toc-g">2과목 파일시스템과 운영체제</span>NTFS</a>
+<li><a href="#ch6" class="toc-ch" data-ch="ch6">NTFS</a>
 <ol><li><a href="#s29">전체 구조</a></li><li><a href="#s30">MFT 엔트리</a></li><li><a href="#s31">주요 속성</a></li><li><a href="#s32">NTFS 타임스탬프 (MACB)</a></li><li><a href="#s33">변경 기록: $LogFile과 $UsnJrnl</a></li><li><a href="#s34">대체 데이터 스트림 (ADS)</a></li><li><a href="#s35">NTFS에서 삭제와 복구</a></li><li><a href="#s36">볼륨 섀도 복사본 (VSS)</a></li></ol>
 </li>
-<li><a href="#ch7" class="toc-ch" data-ch="ch7"><span class="toc-g">2과목 파일시스템과 운영체제</span>리눅스·맥 파일시스템과 운영체제</a>
+<li><a href="#ch7" class="toc-ch" data-ch="ch7">리눅스·맥 파일시스템과 운영체제</a>
 <ol><li><a href="#s37">ext4</a></li><li><a href="#s38">기타 파일시스템</a></li><li><a href="#s39">리눅스 주요 증거 위치</a></li><li><a href="#s40">운영체제 기초</a></li></ol>
 </li>
-<li><a href="#ch8" class="toc-ch" data-ch="ch8"><span class="toc-g">3과목 응용프로그램과 네트워크</span>윈도우 레지스트리와 이벤트 로그</a>
+<li class="toc-grp">3과목 응용프로그램과 네트워크</li>
+<li><a href="#ch8" class="toc-ch" data-ch="ch8">윈도우 레지스트리와 이벤트 로그</a>
 <ol><li><a href="#s41">레지스트리 하이브</a></li><li><a href="#s42">자주 보는 레지스트리 키</a></li><li><a href="#s43">이벤트 로그</a></li><li><a href="#s44">실행·열람 흔적</a></li></ol>
 </li>
-<li><a href="#ch9" class="toc-ch" data-ch="ch9"><span class="toc-g">3과목 응용프로그램과 네트워크</span>응용프로그램 아티팩트와 파일 분석</a>
+<li><a href="#ch9" class="toc-ch" data-ch="ch9">응용프로그램 아티팩트와 파일 분석</a>
 <ol><li><a href="#s45">웹 브라우저</a></li><li><a href="#s46">이메일</a></li><li><a href="#s47">파일 시그니처</a></li><li><a href="#s48">문서·사진 메타데이터</a></li><li><a href="#s49">모바일 기기 기초</a></li></ol>
 </li>
-<li><a href="#ch10" class="toc-ch" data-ch="ch10"><span class="toc-g">3과목 응용프로그램과 네트워크</span>네트워크와 로그</a>
+<li><a href="#ch10" class="toc-ch" data-ch="ch10">네트워크와 로그</a>
 <ol><li><a href="#s50">OSI 7계층과 TCP/IP</a></li><li><a href="#s51">자주 나오는 포트</a></li><li><a href="#s52">네트워크 증거</a></li></ol>
 </li>
-<li><a href="#ch11" class="toc-ch" data-ch="ch11"><span class="toc-g">4과목 데이터베이스</span>DB 기초와 DB 포렌식</a>
+<li class="toc-grp">4과목 데이터베이스</li>
+<li><a href="#ch11" class="toc-ch" data-ch="ch11">DB 기초와 DB 포렌식</a>
 <ol><li><a href="#s53">관계형 데이터베이스 기초</a></li><li><a href="#s54">트랜잭션과 로그</a></li><li><a href="#s55">SQLite 구조</a></li><li><a href="#s56">DB 증거 수집</a></li></ol>
 </li>
-<li><a href="#ch12" class="toc-ch" data-ch="ch12"><span class="toc-g">5과목 디지털포렌식 개론</span>기본 원칙과 수사 절차</a>
+<li class="toc-grp">5과목 디지털포렌식 개론</li>
+<li><a href="#ch12" class="toc-ch" data-ch="ch12">기본 원칙과 수사 절차</a>
 <ol><li><a href="#s57">디지털 증거의 특징</a></li><li><a href="#s58">디지털포렌식 5대 원칙</a></li><li><a href="#s59">수사 절차</a></li><li><a href="#s60">디지털포렌식 분야</a></li></ol>
 </li>
-<li><a href="#ch13" class="toc-ch" data-ch="ch13"><span class="toc-g">5과목 디지털포렌식 개론</span>증거 수집과 이미징</a>
+<li><a href="#ch13" class="toc-ch" data-ch="ch13">증거 수집과 이미징</a>
 <ol><li><a href="#s61">휘발성 순서 (RFC 3227)</a></li><li><a href="#s62">활성 수집과 비활성 수집</a></li><li><a href="#s63">이미징 (디스크 복제)</a></li><li><a href="#s64">해시 함수와 무결성</a></li><li><a href="#s65">현장 압수와 포장</a></li></ol>
 </li>
-<li><a href="#ch14" class="toc-ch" data-ch="ch14"><span class="toc-g">5과목 디지털포렌식 개론</span>분석 기법과 안티포렌식</a>
+<li><a href="#ch14" class="toc-ch" data-ch="ch14">분석 기법과 안티포렌식</a>
 <ol><li><a href="#s66">주요 분석 기법</a></li><li><a href="#s67">시각 정보 분석 시 주의</a></li><li><a href="#s68">안티포렌식</a></li><li><a href="#s69">대표 도구</a></li></ol>
 </li>
-<li><a href="#ch15" class="toc-ch" data-ch="ch15"><span class="toc-g">5과목 디지털포렌식 개론</span>법률이론: 압수·수색과 증거능력</a>
+<li><a href="#ch15" class="toc-ch" data-ch="ch15">법률이론: 압수·수색과 증거능력</a>
 <ol><li><a href="#s70">기본 용어</a></li><li><a href="#s71">정보저장매체 압수 (형사소송법 제106조)</a></li><li><a href="#s72">참여권 보장</a></li><li><a href="#s73">디지털 증거의 증거능력 요건</a></li><li><a href="#s74">진술서와 디지털포렌식 (형사소송법 제313조)</a></li><li><a href="#s75">그 밖의 관련 법률</a></li></ol>
 </li>
-<li><a href="#ch16" class="toc-ch" data-ch="ch16"><span class="toc-g">실기</span>기초실무 대비</a>
+<li class="toc-grp">실기</li>
+<li><a href="#ch16" class="toc-ch" data-ch="ch16">기초실무 대비</a>
 <ol><li><a href="#s76">실기는 이렇게 진행된다</a></li><li><a href="#s77">분석 순서 (기본 흐름)</a></li><li><a href="#s78">무료 도구로 연습하기</a></li><li><a href="#s79">보고서 구성</a></li></ol>
 </li>
-<li><a href="#ch17" class="toc-ch" data-ch="ch17"><span class="toc-g">마무리</span>모의 문제와 체크리스트</a>
+<li class="toc-grp">마무리</li>
+<li><a href="#ch17" class="toc-ch" data-ch="ch17">모의 문제와 체크리스트</a>
 </li></ol>
     </div>
   </aside>
   <main class="content">
 
 <section class="chapter" id="ch0" data-title="디지털포렌식전문가 2급은 어떤 자격증인가" data-group="자격증 소개">
-  <header class="ch-head reveal">
-    <p class="ch-group">자격증 소개</p>
+  <header class="ch-head">
     <h2>디지털포렌식전문가 2급은 어떤 자격증인가</h2>
-    <button type="button" class="ch-pdf" data-ch="ch0"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">1장</span> · 자격증 소개</span>
+    <button type="button" class="ch-pdf" data-ch="ch0"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
-<h3 id="s1">한 줄로 설명하면</h3>
+<h3 id="s1">요약</h3>
 <p>컴퓨터, 저장매체, 휴대폰 같은 디지털 기기에서 <strong>증거를 손상 없이 수집하고 분석해 법정에서 쓸 수 있게 만드는 능력</strong>을 평가하는 자격이다. (사)한국포렌식학회가 시행하고 한국인터넷진흥원(KISA)과 공동으로 발급하며, 2급은 법무부가 공인한 <strong>국가공인 민간자격</strong>이다. 국내에서 디지털포렌식 분야의 국가공인 자격은 사실상 이것 하나다.</p>
 <aside class="box box-tip">
 <p class="box-t">이런 사람에게 맞다</p>
@@ -615,7 +615,7 @@ button.mf{cursor:pointer}
 <li>정보보안 공부를 하면서 "사고가 난 뒤 무엇이 일어났는지 밝히는 일"에 관심이 생긴 사람</li>
 </ul>
 </aside>
-<h3 id="s2">시험 한눈에</h3>
+<h3 id="s2">시험 정보</h3>
 <div class="tw keep"><table>
 <thead>
 <tr>
@@ -691,7 +691,7 @@ button.mf{cursor:pointer}
 <p class="box-t">접수 전에 꼭 다시 확인할 것</p>
 <p>2026년 12월 기준으로 정리했다. 과목별 문항 수, 실기 고사장(서울에서만 치른 회차가 있다), 응시료는 회차마다 바뀔 수 있으니 학회 검정시험 사이트(exam.forensickorea.org) 공고를 꼭 확인하자. 5과목 디지털포렌식 개론은 다른 과목보다 문항 수가 두 배 이상 많아 비중이 가장 크다.</p>
 </aside>
-<h3 id="s3">따면 어디에 쓰나</h3>
+<h3 id="s3">어디에 쓰이나</h3>
 <ul>
 <li>디지털포렌식 전문 업체, 회계·법무법인의 포렌식 팀, 보안 업체 침해사고 대응 직무 서류에서 <strong>포렌식 기초 역량 증명</strong></li>
 <li>수사기관 디지털포렌식 분야 채용에서 자격 요건이나 우대 사항으로 쓰이는 경우가 있다</li>
@@ -703,7 +703,7 @@ button.mf{cursor:pointer}
 <li><strong>실기</strong>: 어렵다. 주어진 증거 이미지를 도구로 직접 분석하고 4시간 안에 보고서를 써야 한다. 섹터, 클러스터, MBR, MFT 같은 구조를 이해하지 못하면 도구를 다룰 줄 알아도 답을 못 쓴다</li>
 <li>비전공자 기준 필기 2~3개월, 실기 2~3개월. 리눅스·네트워크·운영체제 기초가 있으면 기간이 크게 준다</li>
 </ul>
-<h3 id="s5">함께 보면 좋은 자격증 · 추천 순서</h3>
+<h3 id="s5">다음에 볼 자격증</h3>
 <ul>
 <li>이전 → <strong>리눅스마스터 2급</strong>, <strong>네트워크관리사 2급</strong> (운영체제·네트워크 기초)</li>
 <li>함께 → <strong>정보보안(산업)기사</strong> (공격 원리와 로그 분석이 겹친다)</li>
@@ -717,7 +717,7 @@ button.mf{cursor:pointer}
 <li>헥스 에디터(HxD 등)로 MBR, 부트 레코드, MFT 레코드를 한 번씩 직접 열어 보면 필기와 실기가 동시에 쉬워진다</li>
 </ul>
 </aside>
-<h3 id="s6">더 자세한 정보는 여기서 확인</h3>
+<h3 id="s6">공식 사이트</h3>
 <ul>
 <li><strong>(사)한국포렌식학회 검정시험</strong> (exam.forensickorea.org): 시험 일정, 접수, 응시료, 출제 기준, 합격자 발표, 1급 응시 자격</li>
 <li><strong>(사)한국포렌식학회</strong> (forensickorea.org): 공식 수험서, 보수교육, 학회 소식</li>
@@ -735,10 +735,10 @@ button.mf{cursor:pointer}
 </section>
 
 <section class="chapter" id="ch1" data-title="시험 구성과 공부 순서" data-group="시작하기">
-  <header class="ch-head reveal">
-    <p class="ch-group">시작하기</p>
+  <header class="ch-head">
     <h2>시험 구성과 공부 순서</h2>
-    <button type="button" class="ch-pdf" data-ch="ch1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">2장</span> · 시작하기</span>
+    <button type="button" class="ch-pdf" data-ch="ch1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s8">과목별 범위</h3>
@@ -774,12 +774,12 @@ button.mf{cursor:pointer}
 </table></div>
 <h3 id="s9">공부 순서</h3>
 <ol>
-<li><strong>1~3주</strong> — 1과목: 16진수와 리틀 엔디언 계산을 손에 익힌다. 저장매체 구조와 HPA·DCO, SSD의 TRIM</li>
-<li><strong>4~6주</strong> — 2과목: MBR 파티션 엔트리 해석, FAT 디렉터리 엔트리, NTFS MFT와 속성. 가장 중요하다</li>
-<li><strong>7~8주</strong> — 3과목: 윈도우 아티팩트 경로와 의미를 표로 정리해 외운다</li>
-<li><strong>9주</strong> — 4과목: SQL 기초와 SQLite 구조</li>
-<li><strong>10~12주</strong> — 5과목: 원칙·절차·용어, 형사소송법 조문과 판례. 문항 수가 가장 많으니 반복한다</li>
-<li><strong>실기</strong> — 무료 도구로 연습 이미지를 분석하고, 보고서 쓰기를 시간 재고 연습한다</li>
+<li><strong>1~3주</strong>: 1과목: 16진수와 리틀 엔디언 계산을 손에 익힌다. 저장매체 구조와 HPA·DCO, SSD의 TRIM</li>
+<li><strong>4~6주</strong>: 2과목: MBR 파티션 엔트리 해석, FAT 디렉터리 엔트리, NTFS MFT와 속성. 가장 중요하다</li>
+<li><strong>7~8주</strong>: 3과목: 윈도우 아티팩트 경로와 의미를 표로 정리해 외운다</li>
+<li><strong>9주</strong>: 4과목: SQL 기초와 SQLite 구조</li>
+<li><strong>10~12주</strong>: 5과목: 원칙·절차·용어, 형사소송법 조문과 판례. 문항 수가 가장 많으니 반복한다</li>
+<li><strong>실기</strong>: 무료 도구로 연습 이미지를 분석하고, 보고서 쓰기를 시간 재고 연습한다</li>
 </ol>
 <aside class="box box-tip">
 <p class="box-t">16진수부터 익숙해지자</p>
@@ -789,10 +789,10 @@ button.mf{cursor:pointer}
 </section>
 
 <section class="chapter" id="ch2" data-title="데이터 표현과 컴퓨터 구조" data-group="1과목 컴퓨터 구조와 디지털 저장매체">
-  <header class="ch-head reveal">
-    <p class="ch-group">1과목 컴퓨터 구조와 디지털 저장매체</p>
+  <header class="ch-head">
     <h2>데이터 표현과 컴퓨터 구조</h2>
-    <button type="button" class="ch-pdf" data-ch="ch2"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">3장</span> · 1과목 컴퓨터 구조와 디지털 저장매체</span>
+    <button type="button" class="ch-pdf" data-ch="ch2"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s10">진법과 데이터 단위</h3>
@@ -941,7 +941,7 @@ button.mf{cursor:pointer}
 <tr>
 <td>주기억장치 (RAM)</td>
 <td>↓</td>
-<td><strong>휘발성</strong> — 전원이 꺼지면 사라짐</td>
+<td><strong>휘발성</strong>: 전원이 꺼지면 사라짐</td>
 </tr>
 <tr>
 <td>보조기억장치 (SSD·HDD)</td>
@@ -1046,10 +1046,10 @@ button.mf{cursor:pointer}
 </section>
 
 <section class="chapter" id="ch3" data-title="디지털 저장매체" data-group="1과목 컴퓨터 구조와 디지털 저장매체">
-  <header class="ch-head reveal">
-    <p class="ch-group">1과목 컴퓨터 구조와 디지털 저장매체</p>
+  <header class="ch-head">
     <h2>디지털 저장매체</h2>
-    <button type="button" class="ch-pdf" data-ch="ch3"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">4장</span> · 1과목 컴퓨터 구조와 디지털 저장매체</span>
+    <button type="button" class="ch-pdf" data-ch="ch3"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s15">하드디스크(HDD) 구조</h3>
@@ -1278,10 +1278,10 @@ button.mf{cursor:pointer}
 </section>
 
 <section class="chapter" id="ch4" data-title="파티션 구조: MBR과 GPT" data-group="2과목 파일시스템과 운영체제">
-  <header class="ch-head reveal">
-    <p class="ch-group">2과목 파일시스템과 운영체제</p>
+  <header class="ch-head">
     <h2>파티션 구조: MBR과 GPT</h2>
-    <button type="button" class="ch-pdf" data-ch="ch4"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">5장</span> · 2과목 파일시스템과 운영체제</span>
+    <button type="button" class="ch-pdf" data-ch="ch4"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s20">MBR (Master Boot Record)</h3>
@@ -1588,10 +1588,10 @@ button.mf{cursor:pointer}
 </section>
 
 <section class="chapter" id="ch5" data-title="FAT 파일시스템" data-group="2과목 파일시스템과 운영체제">
-  <header class="ch-head reveal">
-    <p class="ch-group">2과목 파일시스템과 운영체제</p>
+  <header class="ch-head">
     <h2>FAT 파일시스템</h2>
-    <button type="button" class="ch-pdf" data-ch="ch5"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">6장</span> · 2과목 파일시스템과 운영체제</span>
+    <button type="button" class="ch-pdf" data-ch="ch5"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s24">FAT32 구조</h3>
@@ -1802,10 +1802,10 @@ button.mf{cursor:pointer}
 </section>
 
 <section class="chapter" id="ch6" data-title="NTFS" data-group="2과목 파일시스템과 운영체제">
-  <header class="ch-head reveal">
-    <p class="ch-group">2과목 파일시스템과 운영체제</p>
+  <header class="ch-head">
     <h2>NTFS</h2>
-    <button type="button" class="ch-pdf" data-ch="ch6"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">7장</span> · 2과목 파일시스템과 운영체제</span>
+    <button type="button" class="ch-pdf" data-ch="ch6"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s29">전체 구조</h3>
@@ -2108,10 +2108,10 @@ button.mf{cursor:pointer}
 </section>
 
 <section class="chapter" id="ch7" data-title="리눅스·맥 파일시스템과 운영체제" data-group="2과목 파일시스템과 운영체제">
-  <header class="ch-head reveal">
-    <p class="ch-group">2과목 파일시스템과 운영체제</p>
+  <header class="ch-head">
     <h2>리눅스·맥 파일시스템과 운영체제</h2>
-    <button type="button" class="ch-pdf" data-ch="ch7"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">8장</span> · 2과목 파일시스템과 운영체제</span>
+    <button type="button" class="ch-pdf" data-ch="ch7"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s37">ext4</h3>
@@ -2304,10 +2304,10 @@ button.mf{cursor:pointer}
 </section>
 
 <section class="chapter" id="ch8" data-title="윈도우 레지스트리와 이벤트 로그" data-group="3과목 응용프로그램과 네트워크">
-  <header class="ch-head reveal">
-    <p class="ch-group">3과목 응용프로그램과 네트워크</p>
+  <header class="ch-head">
     <h2>윈도우 레지스트리와 이벤트 로그</h2>
-    <button type="button" class="ch-pdf" data-ch="ch8"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">9장</span> · 3과목 응용프로그램과 네트워크</span>
+    <button type="button" class="ch-pdf" data-ch="ch8"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s41">레지스트리 하이브</h3>
@@ -2596,10 +2596,10 @@ button.mf{cursor:pointer}
 </section>
 
 <section class="chapter" id="ch9" data-title="응용프로그램 아티팩트와 파일 분석" data-group="3과목 응용프로그램과 네트워크">
-  <header class="ch-head reveal">
-    <p class="ch-group">3과목 응용프로그램과 네트워크</p>
+  <header class="ch-head">
     <h2>응용프로그램 아티팩트와 파일 분석</h2>
-    <button type="button" class="ch-pdf" data-ch="ch9"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">10장</span> · 3과목 응용프로그램과 네트워크</span>
+    <button type="button" class="ch-pdf" data-ch="ch9"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s45">웹 브라우저</h3>
@@ -2814,10 +2814,10 @@ button.mf{cursor:pointer}
 </section>
 
 <section class="chapter" id="ch10" data-title="네트워크와 로그" data-group="3과목 응용프로그램과 네트워크">
-  <header class="ch-head reveal">
-    <p class="ch-group">3과목 응용프로그램과 네트워크</p>
+  <header class="ch-head">
     <h2>네트워크와 로그</h2>
-    <button type="button" class="ch-pdf" data-ch="ch10"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">11장</span> · 3과목 응용프로그램과 네트워크</span>
+    <button type="button" class="ch-pdf" data-ch="ch10"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s50">OSI 7계층과 TCP/IP</h3>
@@ -3038,10 +3038,10 @@ button.mf{cursor:pointer}
 </section>
 
 <section class="chapter" id="ch11" data-title="DB 기초와 DB 포렌식" data-group="4과목 데이터베이스">
-  <header class="ch-head reveal">
-    <p class="ch-group">4과목 데이터베이스</p>
+  <header class="ch-head">
     <h2>DB 기초와 DB 포렌식</h2>
-    <button type="button" class="ch-pdf" data-ch="ch11"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">12장</span> · 4과목 데이터베이스</span>
+    <button type="button" class="ch-pdf" data-ch="ch11"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s53">관계형 데이터베이스 기초</h3>
@@ -3263,10 +3263,10 @@ ORDER BY 주문일시;
 </section>
 
 <section class="chapter" id="ch12" data-title="기본 원칙과 수사 절차" data-group="5과목 디지털포렌식 개론">
-  <header class="ch-head reveal">
-    <p class="ch-group">5과목 디지털포렌식 개론</p>
+  <header class="ch-head">
     <h2>기본 원칙과 수사 절차</h2>
-    <button type="button" class="ch-pdf" data-ch="ch12"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">13장</span> · 5과목 디지털포렌식 개론</span>
+    <button type="button" class="ch-pdf" data-ch="ch12"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s57">디지털 증거의 특징</h3>
@@ -3467,10 +3467,10 @@ ORDER BY 주문일시;
 </section>
 
 <section class="chapter" id="ch13" data-title="증거 수집과 이미징" data-group="5과목 디지털포렌식 개론">
-  <header class="ch-head reveal">
-    <p class="ch-group">5과목 디지털포렌식 개론</p>
+  <header class="ch-head">
     <h2>증거 수집과 이미징</h2>
-    <button type="button" class="ch-pdf" data-ch="ch13"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">14장</span> · 5과목 디지털포렌식 개론</span>
+    <button type="button" class="ch-pdf" data-ch="ch13"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s61">휘발성 순서 (RFC 3227)</h3>
@@ -3724,10 +3724,10 @@ $ sha256sum /dev/sdb evidence.dd
 </section>
 
 <section class="chapter" id="ch14" data-title="분석 기법과 안티포렌식" data-group="5과목 디지털포렌식 개론">
-  <header class="ch-head reveal">
-    <p class="ch-group">5과목 디지털포렌식 개론</p>
+  <header class="ch-head">
     <h2>분석 기법과 안티포렌식</h2>
-    <button type="button" class="ch-pdf" data-ch="ch14"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">15장</span> · 5과목 디지털포렌식 개론</span>
+    <button type="button" class="ch-pdf" data-ch="ch14"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s66">주요 분석 기법</h3>
@@ -3975,10 +3975,10 @@ $ sha256sum /dev/sdb evidence.dd
 </section>
 
 <section class="chapter" id="ch15" data-title="법률이론: 압수·수색과 증거능력" data-group="5과목 디지털포렌식 개론">
-  <header class="ch-head reveal">
-    <p class="ch-group">5과목 디지털포렌식 개론</p>
+  <header class="ch-head">
     <h2>법률이론: 압수·수색과 증거능력</h2>
-    <button type="button" class="ch-pdf" data-ch="ch15"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">16장</span> · 5과목 디지털포렌식 개론</span>
+    <button type="button" class="ch-pdf" data-ch="ch15"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s70">기본 용어</h3>
@@ -4168,10 +4168,10 @@ $ sha256sum /dev/sdb evidence.dd
 </section>
 
 <section class="chapter" id="ch16" data-title="기초실무 대비" data-group="실기">
-  <header class="ch-head reveal">
-    <p class="ch-group">실기</p>
+  <header class="ch-head">
     <h2>기초실무 대비</h2>
-    <button type="button" class="ch-pdf" data-ch="ch16"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">17장</span> · 실기</span>
+    <button type="button" class="ch-pdf" data-ch="ch16"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <h3 id="s76">실기는 이렇게 진행된다</h3>
@@ -4187,15 +4187,15 @@ $ sha256sum /dev/sdb evidence.dd
 </aside>
 <h3 id="s77">분석 순서 (기본 흐름)</h3>
 <ol>
-<li><strong>해시 검증</strong> — 받은 이미지의 해시를 계산해 문제에 적힌 값과 같은지 확인하고 기록</li>
-<li><strong>파티션 확인</strong> — 파티션 개수, 파일시스템, 시작 섹터, 크기 (숨겨진 파티션·볼륨 슬랙 확인)</li>
-<li><strong>시스템 기본 정보</strong> — 운영체제 버전, 컴퓨터 이름, <strong>시간대</strong>, 사용자 계정 (SOFTWARE, SYSTEM, SAM)</li>
-<li><strong>사용자 행위</strong> — 최근 문서(LNK, 점프 목록, RecentDocs), 실행 프로그램(프리패치, UserAssist), 웹 기록</li>
-<li><strong>외부 저장장치</strong> — USBSTOR, MountedDevices, LNK의 볼륨 일련번호로 연결</li>
-<li><strong>삭제 파일</strong> — 휴지통($I·$R), 삭제된 MFT 엔트리, 카빙</li>
-<li><strong>시그니처 분석</strong> — 확장자 위장 파일</li>
-<li><strong>타임라인</strong> — 찾은 사실을 시간순으로 엮어 사건 흐름 정리</li>
-<li><strong>보고서</strong> — 질문 순서대로, 근거와 함께</li>
+<li><strong>해시 검증</strong>: 받은 이미지의 해시를 계산해 문제에 적힌 값과 같은지 확인하고 기록</li>
+<li><strong>파티션 확인</strong>: 파티션 개수, 파일시스템, 시작 섹터, 크기 (숨겨진 파티션·볼륨 슬랙 확인)</li>
+<li><strong>시스템 기본 정보</strong>: 운영체제 버전, 컴퓨터 이름, <strong>시간대</strong>, 사용자 계정 (SOFTWARE, SYSTEM, SAM)</li>
+<li><strong>사용자 행위</strong>: 최근 문서(LNK, 점프 목록, RecentDocs), 실행 프로그램(프리패치, UserAssist), 웹 기록</li>
+<li><strong>외부 저장장치</strong>: USBSTOR, MountedDevices, LNK의 볼륨 일련번호로 연결</li>
+<li><strong>삭제 파일</strong>: 휴지통($I·$R), 삭제된 MFT 엔트리, 카빙</li>
+<li><strong>시그니처 분석</strong>: 확장자 위장 파일</li>
+<li><strong>타임라인</strong>: 찾은 사실을 시간순으로 엮어 사건 흐름 정리</li>
+<li><strong>보고서</strong>: 질문 순서대로, 근거와 함께</li>
 </ol>
 <h3 id="s78">무료 도구로 연습하기</h3>
 <div class="tw keep"><table>
@@ -4309,10 +4309,10 @@ $ sha256sum /dev/sdb evidence.dd
 </section>
 
 <section class="chapter" id="ch17" data-title="모의 문제와 체크리스트" data-group="마무리">
-  <header class="ch-head reveal">
-    <p class="ch-group">마무리</p>
+  <header class="ch-head">
     <h2>모의 문제와 체크리스트</h2>
-    <button type="button" class="ch-pdf" data-ch="ch17"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">18장</span> · 마무리</span>
+    <button type="button" class="ch-pdf" data-ch="ch17"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 <ol class="quiz">
@@ -4474,15 +4474,6 @@ $ sha256sum /dev/sdb evidence.dd
   var $ = function(s, r){ return (r||document).querySelector(s); };
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
   var body = document.body;
-
-  /* ---- reveal on scroll ---- */
-  var revs = $$('.reveal');
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function(es){
-      es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, {rootMargin:'0px 0px -8% 0px'});
-    revs.forEach(function(el){ io.observe(el); });
-  } else revs.forEach(function(el){ el.classList.add('in'); });
 
   /* ---- progress bar + toc spy ---- */
   var bar = $('.progress i');

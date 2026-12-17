@@ -126,10 +126,10 @@ def build(g):
         toc.append((cid, group, title, subs))
         secs.append(f'''
 <section class="chapter" id="{cid}" data-title="{html.escape(title)}" data-group="{html.escape(group)}">
-  <header class="ch-head reveal">
-    <p class="ch-group">{html.escape(group)}</p>
+  <header class="ch-head">
     <h2>{html.escape(title)}</h2>
-    <button type="button" class="ch-pdf" data-ch="{cid}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button>
+    <div class="ch-meta"><span><span class="ch-n">{ci+1}장</span>{" · " + html.escape(group) if group else ""}</span>
+    <button type="button" class="ch-pdf" data-ch="{cid}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5V14.5h-8.5z M9.5 1.5v3h3 M6 9.5l2 2 2-2 M8 6.5v5"/></svg>이 장만 PDF로</button></div>
   </header>
   <div class="ch-body">
 {body_html}
@@ -140,8 +140,9 @@ def build(g):
     last_group = None
     for cid, group, title, subs in toc:
         if group != last_group and group:
-            pass
-        t.append(f'<li><a href="#{cid}" class="toc-ch" data-ch="{cid}"><span class="toc-g">{html.escape(group)}</span>{html.escape(title)}</a>')
+            t.append(f'<li class="toc-grp">{html.escape(group)}</li>')
+        last_group = group
+        t.append(f'<li><a href="#{cid}" class="toc-ch" data-ch="{cid}">{html.escape(title)}</a>')
         if subs:
             t.append('<ol>' + "".join(f'<li><a href="#{sid}">{html.escape(st)}</a></li>' for sid, st in subs) + '</ol>')
         t.append('</li>')
